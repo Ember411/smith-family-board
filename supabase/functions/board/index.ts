@@ -15,7 +15,7 @@ const TW_FROM = Deno.env.get("TWILIO_FROM") ?? "";
 const smsEnabled = () => !!(TW_SID && TW_TOKEN && TW_FROM);
 
 type Member = { id: string; name: string; phone?: string };
-type State = { jobs?: { id: string; name: string; who: string | null }[]; members?: Member[]; rotation?: { month: string; assign: Record<string, string | null> } };
+type State = { jobs?: { id: string; name: string; who: string | string[] | null }[]; members?: Member[]; rotation?: { month: string; assign: Record<string, string | null> } };
 
 async function key(name: string) {
   const { data } = await sb.from("board_keys").select("value").eq("name", name).single();
@@ -49,8 +49,8 @@ const MSG: Record<string, (n: string) => string> = {
   sweeping: (n) => `Hey ${n}, reminder: you're on sweeping today.`,
 };
 
-// Monthly rotation: garbage -> sweeping -> dishwasher -> garbage (Denver calendar months)
-const ROT = ["garbage", "sweeping", "dishwasher"];
+// Monthly rotation on the 1st: dishes -> garbage -> sweeping -> dishes (Denver calendar months)
+const ROT = ["dishwasher", "garbage", "sweeping"];
 function denverMonthIndex(d = new Date()) {
   const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", year: "numeric", month: "numeric" }).formatToParts(d);
   const y = Number(p.find((x) => x.type === "year")!.value), m = Number(p.find((x) => x.type === "month")!.value);
@@ -71,7 +71,7 @@ function jobAssignee(s: State, id: string) {
   const job = (s.jobs ?? []).find((j) => j.id === id);
   if (!job) return null;
   const rot = rotated(s.rotation);
-  const whoId = rot && id in rot ? rot[id] : job.who;
+  const whoId = rot && id in rot ? rot[id] : (Array.isArray(job.who) ? job.who[0] : job.who);
   const m = (s.members ?? []).find((x) => x.id === whoId);
   return { job, m };
 }
@@ -149,7 +149,9 @@ Deno.serve(async (req) => {
       rows.push({ title: title.slice(0, 200), calendar: cal.slice(0, 100), starts_at: new Date(st).toISOString(), ends_at: isNaN(en) ? null : new Date(en).toISOString(), all_day: /^(yes|true|1)$/i.test(allDay || "") });
     }
     if (!rows.length) return json({ ok: false, error: "no board events found", skipped, ignored }, 400);
-    const del = await sb.from("cal_events").delete().gte("id", 0);
+    // keep older history so the month view can show earlier days; replace from the earliest event sent
+    const minStart = rows.reduce((m, r) => (String(r.starts_at) < m ? String(r.starts_at) : m), String(rows[0].starts_at));
+    const del = await sb.from("cal_events").delete().gte("starts_at", minStart);
     if (del.error) return json({ error: del.error.message }, 500);
     const ins = await sb.from("cal_events").insert(rows);
     if (ins.error) return json({ error: ins.error.message }, 500);
@@ -170,7 +172,7 @@ Deno.serve(async (req) => {
 
   if (req.method === "GET") {
     if (!given || given !== (await key("read"))) return json({ error: "bad key" }, 401);
-    const from = new Date(Date.now() - 4 * 864e5).toISOString();
+    const from = new Date(Date.now() - 45 * 864e5).toISOString();
     const [ev, log, st] = await Promise.all([
       sb.from("cal_events").select("calendar,title,starts_at,ends_at,all_day").gte("starts_at", from).order("starts_at").limit(1000),
       sb.from("sync_log").select("at").order("id", { ascending: false }).limit(1),
