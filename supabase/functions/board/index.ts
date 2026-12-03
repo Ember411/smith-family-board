@@ -9,11 +9,6 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const norm = (x: string) => x.replace(/[‘’]/g, "'").trim();
 
-const TW_SID = Deno.env.get("TWILIO_ACCOUNT_SID") ?? "";
-const TW_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN") ?? "";
-const TW_FROM = Deno.env.get("TWILIO_FROM") ?? "";
-const smsEnabled = () => !!(TW_SID && TW_TOKEN && TW_FROM);
-
 type Member = { id: string; name: string; phone?: string };
 type State = { jobs?: { id: string; name: string; who: string | string[] | null }[]; members?: Member[]; rotation?: { month: string; assign: Record<string, string | null> } };
 
@@ -25,24 +20,6 @@ async function loadState(): Promise<State> {
   const { data } = await sb.from("board_state").select("data").eq("id", "home").maybeSingle();
   return (data?.data ?? {}) as State;
 }
-function e164(p: string) {
-  const d = (p || "").replace(/[^\d+]/g, "");
-  if (/^\+\d{10,15}$/.test(d)) return d;
-  const digits = d.replace(/\D/g, "");
-  if (digits.length === 10) return "+1" + digits;
-  if (digits.length === 11 && digits.startsWith("1")) return "+" + digits;
-  return "";
-}
-async function sendSms(to: string, body: string) {
-  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${TW_SID}/Messages.json`, {
-    method: "POST",
-    headers: { Authorization: "Basic " + btoa(`${TW_SID}:${TW_TOKEN}`), "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ To: to, From: TW_FROM, Body: body }),
-  });
-  const j = await r.json().catch(() => ({}));
-  return { ok: r.ok, status: (j as { status?: string }).status ?? String(r.status), error: r.ok ? null : ((j as { message?: string }).message ?? "send failed") };
-}
-
 const MSG: Record<string, (n: string) => string> = {
   garbage: (n) => `Hey ${n}, it's Sunday night. Please take the garbage cans out to the street before bed. Thanks!`,
   dishwasher: (n) => `Hey ${n}, reminder: you're on loading the dishwasher tonight.`,
@@ -95,42 +72,6 @@ Deno.serve(async (req) => {
     return json({ ok: true, stateAt: at });
   }
 
-  // Board sends a text through Twilio to chosen family members
-  if (req.method === "POST" && action === "sms") {
-    if (!given || given !== (await key("read"))) return json({ error: "bad key" }, 401);
-    if (!smsEnabled()) return json({ error: "texting not set up" }, 503);
-    let p: { to?: string[]; body?: string };
-    try { p = await req.json(); } catch { return json({ error: "bad json" }, 400); }
-    const body = String(p.body ?? "").trim().slice(0, 600);
-    const ids = Array.isArray(p.to) ? p.to.slice(0, 20).map(String) : [];
-    if (!body || !ids.length) return json({ error: "need recipients and a message" }, 400);
-    const s = await loadState();
-    const results = [];
-    for (const id of ids) {
-      const m = (s.members ?? []).find((x) => x.id === id);
-      const to = e164(m?.phone ?? "");
-      if (!m || !to) { results.push({ id, name: m?.name ?? id, ok: false, error: "no number" }); continue; }
-      const r = await sendSms(to, body);
-      await sb.from("sms_log").insert({ to_member: m.name, to_phone: to, body, status: r.status, error: r.error });
-      results.push({ id, name: m.name, ok: r.ok, error: r.error });
-    }
-    return json({ ok: results.some((r) => r.ok), results });
-  }
-
-  // Scheduled job reminder sent straight from the server (cron)
-  if (req.method === "POST" && action === "remind") {
-    if (!given || given !== (await key("sync"))) return json({ error: "bad key" }, 401);
-    if (!smsEnabled()) return json({ error: "texting not set up" }, 503);
-    const id = (url.searchParams.get("id") || "garbage").toLowerCase();
-    const a = jobAssignee(await loadState(), id);
-    const to = e164(a?.m?.phone ?? "");
-    if (!a?.m || !to) return json({ ok: false, error: "nobody with a number assigned" });
-    const body = (MSG[id] ?? ((n: string) => `Hey ${n}, reminder: ${a.job.name}.`))(a.m.name);
-    const r = await sendSms(to, body);
-    await sb.from("sms_log").insert({ to_member: a.m.name, to_phone: to, body, status: r.status, error: r.error });
-    return json({ ok: r.ok, to: a.m.name, error: r.error });
-  }
-
   // iPhone Shortcut pushes calendar events
   if (req.method === "POST") {
     if (!given || given !== (await key("sync"))) return json({ error: "bad key" }, 401);
@@ -179,7 +120,7 @@ Deno.serve(async (req) => {
       sb.from("board_state").select("data,updated_at").eq("id", "home").maybeSingle(),
     ]);
     if (ev.error) return json({ error: ev.error.message }, 500);
-    return json({ events: ev.data, lastSync: log.data?.[0]?.at ?? null, state: st.data?.data ?? null, stateAt: st.data?.updated_at ?? null, sms: smsEnabled() });
+    return json({ events: ev.data, lastSync: log.data?.[0]?.at ?? null, state: st.data?.data ?? null, stateAt: st.data?.updated_at ?? null });
   }
   return json({ error: "method" }, 405);
 });
