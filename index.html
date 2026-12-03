@@ -122,7 +122,10 @@ h1,h2,h3,.clock,.dnum{font-family:Fredoka,system-ui,sans-serif;font-weight:600;m
 .photo .ph svg{width:min(70%,260px);height:auto;margin:0 auto 12px;display:block}
 .pin{position:absolute;inset:0}
 .ytdock{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;z-index:2}.ytdock[hidden]{display:none}
-.ytdock #ytp,.ytdock iframe{flex:1;width:100%;min-height:0;border:0}
+.spnp{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:radial-gradient(circle at 50% 30%,#2b2f36,#0d0f12);color:#fff;text-align:center}
+.spnp img{width:min(78%,420px);aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.5)}.spnp img[src=""]{visibility:hidden}
+.spmeta{display:flex;flex-direction:column;gap:2px;max-width:90%}.spmeta b{font:600 clamp(18px,1.5vw,26px)/1.2 Fredoka,sans-serif}.spmeta span{opacity:.75;font-weight:700}
+.steps{padding-left:22px;line-height:1.6}.steps li{margin-bottom:8px}.steps code{background:var(--panel2);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
 .ytgo{position:absolute;inset:0;margin:auto;width:min(80%,360px);height:88px;border-radius:20px;background:var(--accent);color:#fff;font:600 22px Fredoka,sans-serif;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.4)}.ytgo[hidden]{display:none}
 .ytbar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(0,0,0,.85);color:#fff}.ytbar span{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ytbar .btn{background:rgba(255,255,255,.12);color:#fff;border-color:transparent;min-height:40px}
@@ -213,7 +216,7 @@ input[type=text],input[type=tel],input[type=date],input[type=time],select,textar
  <nav class="people" id="people" aria-label="Family members"></nav>
  <main class="main">
   <section class="board card" id="board"></section>
-  <aside class="side"><section class="photo card" id="photo"><div id="pin" class="pin"></div><div id="ytdock" class="ytdock" hidden><div id="ytp"></div><button id="ytgo" class="ytgo" hidden>▶ Tap to start Sunday Sounds</button><div class="ytbar"><span id="ytnow">Music</span><button class="btn" id="ytstop">Close</button></div></div></section><section class="card jobcard" id="jobcard"></section></aside>
+  <aside class="side"><section class="photo card" id="photo"><div id="pin" class="pin"></div><div id="ytdock" class="ytdock" hidden><div class="spnp"><img id="spart" alt=""><div class="spmeta"><b id="sptitle"></b><span id="spartist"></span></div></div><button id="ytgo" class="ytgo" hidden>▶ Tap to start the music</button><div class="ytbar"><span id="ytnow">Music</span><button class="btn" id="ytstop">Close</button></div></div></section><section class="card jobcard" id="jobcard"></section></aside>
  </main>
  <nav class="nav">
   <button class="tab" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
@@ -240,6 +243,7 @@ const fmtT=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const $=id=>document.getElementById(id);
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 
 function seed(){
  const t=new Date(),d0=ymd(t),d1=ymd(addD(t,1)),d2=ymd(addD(t,2));
@@ -502,33 +506,74 @@ function wireMsg(){
   const names=mTo.length&&mTo.length<S.members.filter(m=>phoneOf(m)).length?mTo.map(mem).filter(Boolean).map(m=>m.name).join(', ')+': ':'';
   S.ticker=names+mText.trim();save();mText='';mTo=[];view='cal';render()};
 }
-/* ---------- music (YouTube) ---------- */
-const PLAYLISTS=[
- {id:'country',name:'Country',a:'#b5651d',b:'#e0a04a',v:['4zAThXFOy2c','lydBPm2KRaU','awzNHuGqoMc','w2CELiObPeQ','uXyxFMbqKYA','e4ujS1er1r0','hvKyBcCDOB4']},
- {id:'grunge',name:'90s Alternative & Grunge',a:'#2f3a3a',b:'#6b7a5a',v:['hTWKbfoikeg','vabnZ9-ex7o','3mbBbFH9fAg','yjJL9DGU7Gg','CxKWTzr-k6s','eBG7P-K-r1Y','4aeETEoNfOg','kemivUKb4f4','bx1Bh8ZvH84','xwtdhWltSIg','NdYWuo9OFAw','G6Kspj3OO0s']},
- {id:'2000s',name:'2000s Sing-Along',a:'#c2185b',b:'#8e44ad',v:['5NPBIwQyPWE','TIy3n2b7V9k','dGR65RWwzg8','R7UrFYvl5TE','Ra-Om7UMSJc','Cbo2n2MzxxE','Cwkej79U3ek','VuNIsY6JdUw','b7k0a5hYnSI','M11SvDtPBhA']},
- {id:'kids',name:'Kids',a:'#1f9bb5',b:'#2f9a6c',v:['y6Sxv-sUYtM','ru0K8uYEZWw','L0MK7qz13bU','cPAbx5kgCJo','bvWRMAU6V-c','c6rP-YP4c5I','nfWlot6h_JM','CevxZvSJLk8']},
- {id:'sunday',name:'Sunday Sounds',a:'#5b4a8a',b:'#c9a227',v:['xaxrY1rxZKE','sIaT8Jl2zpI','ya1M0lLW3FE','nQWFzMvCfLE','xglz6kryORQ','dy9nwe9_xzw','CqybaIesbuA','XFRjr_x-yxU','KwX1f2gYKZ4','Sc6SSHuZvQE','n0FBb6hnwTo']}];
+/* ---------- music (Spotify Premium: Web Playback SDK + Web API) ---------- */
+const SP_REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
+const SP_SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-modify-private';
+const SEED=[
+ {id:'country',name:'Country',a:'#b5651d',b:'#e0a04a',t:[['Tennessee Whiskey','Chris Stapleton'],['Jesus, Take the Wheel','Carrie Underwood'],['Humble and Kind','Tim McGraw'],['Die a Happy Man','Thomas Rhett'],['When It Rains It Pours','Luke Combs'],['Beautiful Crazy','Luke Combs'],['Chicken Fried','Zac Brown Band'],['Wagon Wheel','Darius Rucker'],['Speechless','Dan + Shay'],['Bless the Broken Road','Rascal Flatts'],['Then','Brad Paisley'],['Heaven','Kane Brown']]},
+ {id:'grunge',name:'90s Alternative & Grunge',a:'#2f3a3a',b:'#6b7a5a',t:[['Smells Like Teen Spirit','Nirvana'],['Come As You Are','Nirvana'],['Black Hole Sun','Soundgarden'],['Interstate Love Song','Stone Temple Pilots'],['Plush','Stone Temple Pilots'],['Even Flow','Pearl Jam'],['Everlong','Foo Fighters'],['Learn to Fly','Foo Fighters'],['1979','The Smashing Pumpkins'],['Today','The Smashing Pumpkins'],['Buddy Holly','Weezer'],['Say It Ain\'t So','Weezer'],['Wonderwall','Oasis'],['Losing My Religion','R.E.M.'],['Iris','Goo Goo Dolls'],['Linger','The Cranberries'],['Glycerine','Bush']]},
+ {id:'2000s',name:'2000s Sing-Along',a:'#c2185b',b:'#8e44ad',t:[['Complicated','Avril Lavigne'],['Sk8er Boi','Avril Lavigne'],['I\'m with You','Avril Lavigne'],['Since U Been Gone','Kelly Clarkson'],['Because of You','Kelly Clarkson'],['Behind These Hazel Eyes','Kelly Clarkson'],['Breakaway','Kelly Clarkson'],['All You Wanted','Michelle Branch'],['A Thousand Miles','Vanessa Carlton'],['You Belong With Me','Taylor Swift'],['Unwritten','Natasha Bedingfield'],['Party In The U.S.A.','Miley Cyrus'],['Bleeding Love','Leona Lewis'],['Hey There Delilah','Plain White T\'s']]},
+ {id:'kids',name:'Kids',a:'#1f9bb5',b:'#2f9a6c',t:[['Happy','Pharrell Williams'],['CAN\'T STOP THE FEELING!','Justin Timberlake'],['Let It Go','Idina Menzel'],['How Far I\'ll Go','Auli\'i Cravalho'],['We Don\'t Talk About Bruno','Carolina Gaitán'],['Surface Pressure','Jessica Darrow'],['Try Everything','Shakira'],['Shake It Off','Taylor Swift'],['Roar','Katy Perry'],['You\'ve Got a Friend in Me','Randy Newman'],['Under the Sea','Samuel E. Wright'],['Hakuna Matata','Nathan Lane']]},
+ {id:'sunday',name:'Sunday Sounds',a:'#5b4a8a',b:'#c9a227',t:[['Nearer, My God, to Thee','The Tabernacle Choir at Temple Square'],['Come, Thou Fount of Every Blessing','The Tabernacle Choir at Temple Square'],['I Am a Child of God','The Tabernacle Choir at Temple Square'],['Amazing Grace','The Tabernacle Choir at Temple Square'],['Be Still, My Soul','The Tabernacle Choir at Temple Square'],['Abide with Me','The Tabernacle Choir at Temple Square'],['Called to Serve','The Tabernacle Choir at Temple Square'],['You Say','Lauren Daigle'],['Oceans (Where Feet May Fail)','Hillsong UNITED'],['What A Beautiful Name','Hillsong Worship'],['Good Good Father','Chris Tomlin'],['This Is Amazing Grace','Phil Wickham'],['Graves Into Gardens','Elevation Worship'],['Reckless Love','Cory Asbury'],['Goodness of God','Bethel Music'],['10,000 Reasons (Bless the Lord)','Matt Redman'],['I Can Only Imagine','MercyMe'],['Way Maker','Leeland']]}];
 const CUSTOM_COL=[['#3a5a8c','#6f8fc4'],['#7a4b2a','#c4875a'],['#4b2a7a','#9a6fc4'],['#2a6b4b','#5ac48a']];
-const BLOCK=/\b(explicit|uncensored|dirty version|parental advisory)\b/i;
-let yt=null,ytReady=false,ytPending=null,curList=null,ytTitle='',shuffleOn=true,ytVol=70;
-function allLists(){const m=S.music||{};const extra=m.extra||{};
- return PLAYLISTS.map(p=>({...p,v:p.v.concat(extra[p.id]||[]),builtin:true})).concat((m.custom||[]).map((c,i)=>({...c,a:CUSTOM_COL[i%4][0],b:CUSTOM_COL[i%4][1]})))}
-function loadYT(){if(window.YT&&window.YT.Player){initYT();return}if(document.getElementById('ytapi'))return;
- window.onYouTubeIframeAPIReady=initYT;const sc=document.createElement('script');sc.id='ytapi';sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}
-function initYT(){if(yt)return;yt=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3},events:{
- onReady:()=>{ytReady=true;try{yt.setVolume(ytVol)}catch(e){}if(ytPending){const p=ytPending;ytPending=null;startList(p)}},
- onStateChange:e=>{if(e.data===1){const d=yt.getVideoData?yt.getVideoData():{};ytTitle=d&&d.title||'';if(BLOCK.test(ytTitle)){yt.nextVideo();return}}
-  const n=$('ytnow');if(n)n.textContent=ytTitle||'Music';const t=$('npT');if(t)t.textContent=ytTitle||'Pick a playlist';const pb=$('npPlay');if(pb)pb.textContent=e.data===1?'❚❚':'▶'},
- onError:()=>{try{yt.nextVideo()}catch(e){}}}})}
-function startList(l){curList=l.id;$('ytdock').hidden=false;
- if(!ytReady){ytPending=l;loadYT();render();return}
- if(l.list){yt.loadPlaylist({list:l.list,listType:'playlist'});setTimeout(()=>{try{yt.setShuffle(shuffleOn);if(shuffleOn)yt.nextVideo()}catch(e){}},1200)}
- else{let v=l.v.slice();if(shuffleOn)for(let i=v.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[v[i],v[j]]=[v[j],v[i]]}yt.loadPlaylist(v,0)}
- render()}
+let sp=null,spDevice=null,spState=null,curList=null,shuffleOn=true,spVol=70,spMine=[],spBusy='',spErr='';
+const spCfg=()=>{S.spotify=S.spotify||{};return S.spotify};
+const spTok=()=>{try{return JSON.parse(lsGet('smith-sp-token')||'null')}catch(e){return null}};
+function allLists(){const c=spCfg(),ids=c.lists||{};
+ return SEED.map(x=>({id:x.id,name:x.name,a:x.a,b:x.b,pl:ids[x.id]||null,seed:true}))
+  .concat((c.custom||[]).map((x,i)=>({...x,a:CUSTOM_COL[i%4][0],b:CUSTOM_COL[i%4][1]})))}
+async function sha256b64(v){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function spLogin(){const cid=spCfg().clientId;if(!cid)return;
+ const a=new Uint8Array(48);crypto.getRandomValues(a);const ver=Array.from(a,b=>('0'+b.toString(16)).slice(-2)).join('');
+ lsSet('smith-sp-ver',ver);const ch=await sha256b64(ver);
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:SP_REDIRECT,code_challenge_method:'S256',code_challenge:ch,scope:SP_SCOPES})}
+async function spTokenReq(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+ if(!r.ok)throw new Error('token '+r.status);const j=await r.json();const old=spTok()||{};
+ const t={access:j.access_token,refresh:j.refresh_token||old.refresh,exp:Date.now()+(j.expires_in-60)*1000};lsSet('smith-sp-token',JSON.stringify(t));return t}
+async function spAccess(){const t=spTok();if(!t)return null;if(Date.now()<t.exp)return t.access;
+ try{return (await spTokenReq({grant_type:'refresh_token',refresh_token:t.refresh,client_id:spCfg().clientId})).access}catch(e){lsSet('smith-sp-token',null);return null}}
+async function spApi(path,opt={}){const tok=await spAccess();if(!tok)throw new Error('signin');
+ const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+tok,'content-type':'application/json',...(opt.headers||{})}});
+ if(r.status===204)return null;const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('spotify '+r.status));return j}
+async function spHandleRedirect(){const q=new URLSearchParams(location.search);const c=q.get('code');if(!c&&!q.get('error'))return;
+ history.replaceState(null,'',SP_REDIRECT);if(!c)return;
+ try{await spTokenReq({grant_type:'authorization_code',code:c,redirect_uri:SP_REDIRECT,client_id:spCfg().clientId||lsGet('smith-sp-cid')||'',code_verifier:lsGet('smith-sp-ver')||''});view='music'}catch(e){spErr='Spotify sign-in didn’t finish. Try Connect again.'}}
+function spLoadSDK(){if(sp||!spTok())return;if(window.Spotify){spInit();return}if(document.getElementById('spsdk'))return;
+ window.onSpotifyWebPlaybackSDKReady=spInit;const sc=document.createElement('script');sc.id='spsdk';sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
+function spInit(){if(sp)return;sp=new Spotify.Player({name:'Smith Family Board',volume:spVol/100,getOAuthToken:cb=>{spAccess().then(t=>t&&cb(t))}});
+ sp.addListener('ready',({device_id})=>{spDevice=device_id;if(view==='music')render()});
+ sp.addListener('not_ready',()=>{spDevice=null});
+ sp.addListener('player_state_changed',st=>{spState=st;drawNP()});
+ sp.addListener('authentication_error',()=>{lsSet('smith-sp-token',null);spErr='Spotify sign-in expired. Tap Connect Spotify.';if(view==='music')render()});
+ sp.addListener('account_error',()=>{spErr='This Spotify account can’t play here. Spotify Premium is required.';if(view==='music')render()});
+ sp.addListener('initialization_error',()=>{spDevice=null;if(view==='music')render()});
+ sp.connect()}
+function drawNP(){const st=spState,tr=st&&st.track_window&&st.track_window.current_track;
+ const playing=st&&!st.paused;const t=$('npT');if(t)t.textContent=tr?tr.name+' · '+tr.artists.map(a=>a.name).join(', '):(curList?'Starting…':'Pick a playlist');
+ const pb=$('npPlay');if(pb)pb.textContent=playing?'❚❚':'▶';
+ if(!tr)return;$('ytdock').hidden=false;
+ const art=(tr.album.images||[]).sort((a,b)=>b.width-a.width)[0];
+ $('spart').src=art&&/^https:\/\//.test(art.url)?art.url:'';$('sptitle').textContent=tr.name;$('spartist').textContent=tr.artists.map(a=>a.name).join(', ');$('ytnow').textContent=playing?'Playing on the board':'Paused';
+ $('ytgo').hidden=true}
+async function ensureSeed(l){const c=spCfg();c.lists=c.lists||{};if(c.lists[l.id])return c.lists[l.id];
+ const sd=SEED.find(x=>x.id===l.id);if(!sd)return null;const uris=[];
+ for(const [title,artist] of sd.t){spBusy='Building '+sd.name+' ('+uris.length+'/'+sd.t.length+')…';const h=$('amHint');if(h)h.textContent=spBusy;
+  try{const r=await spApi('/search?'+new URLSearchParams({q:'track:'+title+' artist:'+artist,type:'track',limit:'5'}));const it=(r&&r.tracks&&r.tracks.items||[]).find(x=>!x.explicit);if(it)uris.push(it.uri)}catch(e){}}
+ const pl=await spApi('/me/playlists',{method:'POST',body:JSON.stringify({name:'Smith Board · '+sd.name,public:false,description:'Clean songs for the Smith Family Board'})});
+ if(uris.length)await spApi('/playlists/'+pl.id+'/items',{method:'POST',body:JSON.stringify({uris})});
+ c.lists[l.id]=pl.id;spBusy='';save();return pl.id}
+async function startList(l){curList=l.id;spErr='';if(view==='music')render();
+ try{if(!spTok())throw new Error('signin');spLoadSDK();
+  const id=l.pl||await ensureSeed(l);if(!id)throw new Error('That playlist isn’t available.');
+  let dev=spDevice;if(!dev){const d=await spApi('/me/player/devices');const b=(d.devices||[]).find(x=>x.name==='Smith Family Board')||(d.devices||[]).find(x=>x.is_active);dev=b&&b.id}
+  if(!dev)throw new Error('The board’s Spotify player isn’t ready. Open the board on the TV first.');
+  if(sp&&dev===spDevice){try{await sp.activateElement()}catch(e){}}
+  try{await spApi('/me/player/shuffle?'+new URLSearchParams({state:String(shuffleOn),device_id:dev}),{method:'PUT'})}catch(e){}
+  await spApi('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({context_uri:'spotify:playlist:'+id})});
+ }catch(e){curList=null;spErr=e.message==='signin'?'Connect Spotify first.':e.message}
+ if(view==='music')render()}
 /* Sunday Sounds: auto-play 8 AM–7 PM on Sundays, on screens where it's switched on */
 const SUN_START=8*60,SUN_END=19*60;
-const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 let sunAuto=lsGet('smith-sunday-auto')==='1',sunAutoPlaying=false;
 function sundayTick(){
  const n=new Date(),m=n.getHours()*60+n.getMinutes(),today=ymd(n);
@@ -537,48 +582,49 @@ function sundayTick(){
  if(lsGet('smith-sunday-done')===today||curList)return;
  const l=allLists().find(x=>x.id==='sunday');if(!l)return;
  sunAutoPlaying=true;shuffleOn=true;startList(l);
- setTimeout(()=>{try{if(yt.getPlayerState()!==1)$('ytgo').hidden=false}catch(e){$('ytgo').hidden=false}},6000);
+ setTimeout(()=>{if(!spState||spState.paused){$('ytdock').hidden=false;$('ytgo').hidden=false}},8000);
 }
-function stopMusic(){try{yt.stopVideo()}catch(e){}$('ytdock').hidden=true;$('ytgo').hidden=true;curList=null;ytTitle='';sunAutoPlaying=false;if(view==='music')render()}
-function parseYT(u){u=String(u||'').trim();let m;
- const list=(m=u.match(/[?&]list=([A-Za-z0-9_-]{10,64})/))?m[1]:null;
- const vid=(m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/))?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u)?u:null);
- return{list,vid}}
+function stopMusic(){try{sp&&sp.pause()}catch(e){}$('ytdock').hidden=true;$('ytgo').hidden=true;curList=null;sunAutoPlaying=false;if(view==='music')render()}
+function parseSP(u){const m=String(u||'').match(/playlist[\/:]([A-Za-z0-9]{22})/);return m?m[1]:null}
 function musicView(){
- const ls=allLists();
+ const c=spCfg(),signed=!!spTok(),ls=allLists();
+ if(!c.clientId)return '<div class="view"><h2>Music</h2><p>Connect your Spotify Premium account to play music on the board.</p><ol class="steps"><li>Go to <b>developer.spotify.com/dashboard</b>, sign in with your Spotify account and tap <b>Create app</b>.</li><li>Name it “Smith Family Board”. For <b>Redirect URI</b> enter <code>'+esc(SP_REDIRECT)+'</code>. Check <b>Web API</b> and <b>Web Playback SDK</b>, then Save.</li><li>Open the app’s Settings, copy the <b>Client ID</b> and paste it here.</li></ol><form class="row" id="spcf"><input type="text" id="spcid" placeholder="Spotify Client ID" autocomplete="off" required><button class="btn pri">Save</button></form></div>';
+ if(!signed)return '<div class="view"><h2>Music</h2><p>Sign in to Spotify on this screen. Each TV or phone signs in once.</p>'+(spErr?'<p class="hint" style="color:var(--warn)">'+esc(spErr)+'</p>':'')+'<div class="row"><button class="btn pri" id="splogin">Connect Spotify</button><button class="btn" id="spreset">Change Client ID</button></div></div>';
+ const st=spState,tr=st&&st.track_window&&st.track_window.current_track;
  return '<div class="view"><h2>Music</h2>'+
- '<div class="np"><span class="t" id="npT">'+esc(ytTitle||(curList?'Loading…':'Pick a playlist'))+'</span>'+
- '<button class="btn" id="npPrev" aria-label="Previous song">⏮</button><button class="btn pri" id="npPlay" aria-label="Play or pause">'+(yt&&yt.getPlayerState&&yt.getPlayerState()===1?'❚❚':'▶')+'</button><button class="btn" id="npNext" aria-label="Next song">⏭</button>'+
- '<button class="btn'+(shuffleOn?' pri':'')+'" id="npShuf" aria-label="Shuffle">🔀</button><input type="range" id="npVol" min="0" max="100" value="'+ytVol+'" aria-label="Volume"></div>'+
- '<div class="lists">'+ls.map(l=>'<button class="pl'+(curList===l.id?' on':'')+'" style="--a:'+l.a+';--b:'+l.b+'" data-pl="'+esc(l.id)+'"><b>'+esc(l.name)+'</b><small>'+(l.list?'YouTube playlist':l.v.length+(l.v.length===1?' song':' songs'))+'</small>'+(l.builtin?'':'<span class="del" role="button" data-pldel="'+esc(l.id)+'" aria-label="Delete playlist">✕</span>')+'</button>').join('')+'</div>'+
- '<h3 class="sub">Add music</h3><form class="row" id="addm" style="margin-top:0"><input type="text" id="amUrl" placeholder="Paste a YouTube song or playlist link" required><select id="amTo">'+ls.filter(l=>!l.list).map(l=>'<option value="'+esc(l.id)+'">Add to '+esc(l.name)+'</option>').join('')+'<option value="__new">New playlist…</option></select><input type="text" id="amName" placeholder="New playlist name" hidden><button class="btn pri">Add</button></form>'+
- '<p class="hint" id="amHint">Songs play on this screen, in the photo spot. Anything labeled explicit gets skipped.</p>'+
+ '<div class="np"><span class="t" id="npT">'+esc(tr?tr.name+' · '+tr.artists.map(a=>a.name).join(', '):(curList?'Starting…':'Pick a playlist'))+'</span>'+
+ '<button class="btn" id="npPrev" aria-label="Previous song">⏮</button><button class="btn pri" id="npPlay" aria-label="Play or pause">'+(st&&!st.paused?'❚❚':'▶')+'</button><button class="btn" id="npNext" aria-label="Next song">⏭</button>'+
+ '<button class="btn'+(shuffleOn?' pri':'')+'" id="npShuf" aria-label="Shuffle">🔀</button><input type="range" id="npVol" min="0" max="100" value="'+spVol+'" aria-label="Volume"></div>'+
+ (spErr?'<p class="hint" style="color:var(--warn);margin:-6px 0 12px">'+esc(spErr)+'</p>':'')+
+ '<div class="lists">'+ls.map(l=>'<button class="pl'+(curList===l.id?' on':'')+'" style="--a:'+l.a+';--b:'+l.b+'" data-pl="'+esc(l.id)+'"><b>'+esc(l.name)+'</b><small>'+(l.seed?(l.pl?'Clean playlist':'Tap to build'):'Your playlist')+'</small>'+(l.seed?'':'<span class="del" role="button" data-pldel="'+esc(l.id)+'" aria-label="Remove playlist">✕</span>')+'</button>').join('')+'</div>'+
+ '<h3 class="sub">Add a Spotify playlist</h3><form class="row" id="addm" style="margin-top:0"><select id="amMine"><option value="">Pick one of your playlists…</option>'+spMine.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select><input type="text" id="amUrl" placeholder="…or paste a Spotify playlist link"><button class="btn pri">Add</button></form>'+
+ '<p class="hint" id="amHint">'+esc(spBusy||(spDevice?'Music plays through this screen.':'This screen is a remote. Music plays on the board on the TV.'))+' The built-in playlists skip songs Spotify marks explicit.</p>'+
  '<h3 class="sub" style="margin-top:20px">Sunday Sounds schedule</h3><label class="ch" style="font-size:16px"><input type="checkbox" id="sunAuto"'+(sunAuto?' checked':'')+'> Play Sunday Sounds on this screen every Sunday, 8 AM to 7 PM</label>'+
- '<p class="hint">Turn this on just on the TV. Tapping Close on Sunday stops it for the rest of the day.</p></div>';
+ '<p class="hint">Turn this on just on the TV. Tapping Close on Sunday stops it for the rest of the day.</p>'+
+ '<div class="row"><button class="btn" id="splogout">Sign out of Spotify on this screen</button></div></div>';
 }
 function wireMusic(){
- if(!yt)loadYT();
+ const f=$('spcf');if(f){f.onsubmit=e=>{e.preventDefault();spCfg().clientId=$('spcid').value.trim();lsSet('smith-sp-cid',spCfg().clientId);save();render()};return}
+ const li=$('splogin');if(li){li.onclick=()=>{lsSet('smith-sp-cid',spCfg().clientId);spLogin()};$('spreset').onclick=()=>{delete spCfg().clientId;save();render()};return}
+ spLoadSDK();
+ if(!spMine.length)spApi('/me/playlists?limit=50').then(r=>{spMine=(r&&r.items||[]).filter(Boolean).map(p=>({id:p.id,name:p.name}));if(view==='music'&&!$('amMine').value&&!$('amUrl').value)render()}).catch(()=>{});
  const ls=allLists();
  $('board').querySelectorAll('[data-pl]').forEach(b=>b.onclick=e=>{const d=e.target.closest('[data-pldel]');
-  if(d){S.music.custom=(S.music.custom||[]).filter(c=>c.id!==d.dataset.pldel);if(curList===d.dataset.pldel)curList=null;save();render();return}
+  if(d){spCfg().custom=(spCfg().custom||[]).filter(c=>c.id!==d.dataset.pldel);save();render();return}
   const l=ls.find(x=>x.id===b.dataset.pl);if(l){sunAutoPlaying=false;startList(l)}});
- $('npPlay').onclick=()=>{if(!yt||!ytReady){const l=ls[0];if(l)startList(l);return}if(!curList){startList(ls[0]);return}yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo()};
- $('npNext').onclick=()=>{try{yt.nextVideo()}catch(e){}};
- $('npPrev').onclick=()=>{try{yt.previousVideo()}catch(e){}};
- $('npShuf').onclick=()=>{shuffleOn=!shuffleOn;try{yt.setShuffle(shuffleOn)}catch(e){}render()};
- $('npVol').oninput=e=>{ytVol=+e.target.value;try{yt.setVolume(ytVol)}catch(x){}};
+ const ctl=(fn,api)=>async()=>{try{if(sp&&spDevice&&spState)await fn();else await spApi(api[0],{method:api[1]})}catch(e){}};
+ $('npPlay').onclick=async()=>{if(!curList&&!spState){startList(ls[0]);return}try{if(sp&&spState){await sp.activateElement();await sp.togglePlay()}else{const p=await spApi('/me/player');await spApi('/me/player/'+(p&&p.is_playing?'pause':'play'),{method:'PUT'})}}catch(e){}};
+ $('npNext').onclick=ctl(()=>sp.nextTrack(),['/me/player/next','POST']);
+ $('npPrev').onclick=ctl(()=>sp.previousTrack(),['/me/player/previous','POST']);
+ $('npShuf').onclick=()=>{shuffleOn=!shuffleOn;spApi('/me/player/shuffle?state='+shuffleOn,{method:'PUT'}).catch(()=>{});render()};
+ $('npVol').oninput=e=>{spVol=+e.target.value;if(sp&&spDevice)sp.setVolume(spVol/100).catch(()=>{})};
+ $('npVol').onchange=()=>{if(!(sp&&spDevice))spApi('/me/player/volume?volume_percent='+spVol,{method:'PUT'}).catch(()=>{})};
  $('sunAuto').onchange=e=>{sunAuto=e.target.checked;lsSet('smith-sunday-auto',sunAuto?'1':null);if(sunAuto){lsSet('smith-sunday-done',null);sundayTick()}};
- $('amTo').onchange=e=>{$('amName').hidden=e.target.value!=='__new'};
- $('addm').onsubmit=e=>{e.preventDefault();const {list,vid}=parseYT($('amUrl').value);const h=$('amHint');
-  S.music=S.music||{};S.music.extra=S.music.extra||{};S.music.custom=S.music.custom||[];
-  let to=$('amTo').value;
-  if(to==='__new'){const name=$('amName').value.trim()||'My playlist';const id='c'+uid();
-   if(list&&!vid){S.music.custom.push({id,name,list,v:[]});save();render();return}
-   S.music.custom.push({id,name,v:[]});to=id}
-  if(list&&!vid){h.textContent='That’s a playlist link. Choose “New playlist…” to add it.';return}
-  if(!vid){h.textContent='That doesn’t look like a YouTube link.';return}
-  const c=S.music.custom.find(x=>x.id===to);if(c){if(!c.v.includes(vid))c.v.push(vid)}else{const ex=S.music.extra[to]=S.music.extra[to]||[];if(!ex.includes(vid))ex.push(vid)}
-  save();render()};
+ $('splogout').onclick=()=>{lsSet('smith-sp-token',null);try{sp&&sp.disconnect()}catch(e){}sp=null;spDevice=null;spState=null;render()};
+ $('addm').onsubmit=e=>{e.preventDefault();const id=$('amMine').value||parseSP($('amUrl').value);
+  if(!id){$('amHint').textContent='Pick a playlist or paste a Spotify playlist link.';return}
+  const name=$('amMine').value?$('amMine').selectedOptions[0].textContent:'My playlist';const c=spCfg();c.custom=c.custom||[];
+  if(!c.custom.some(x=>x.pl===id))c.custom.push({id:'c'+uid(),name,pl:id});save();render()};
 }
 function render(){
  applyRot();
@@ -675,7 +721,7 @@ $('board').addEventListener('change',e=>{
 $('board').addEventListener('submit',e=>{if(e.target.id!=='cf')return;e.preventDefault();
  S.chores.push({id:uid(),text:$('ct').value.trim(),who:$('cw').value,done:false});save();render()});
 $('ytstop').onclick=()=>{if(new Date().getDay()===0)lsSet('smith-sunday-done',ymd(new Date()));stopMusic()};
-$('ytgo').onclick=()=>{$('ytgo').hidden=true;try{yt.playVideo()}catch(e){}};
+$('ytgo').onclick=async()=>{$('ytgo').hidden=true;try{await sp.activateElement();await sp.resume()}catch(e){const l=allLists().find(x=>x.id==='sunday');if(l)startList(l)}};
 setInterval(sundayTick,30000);setTimeout(sundayTick,4000);
 $('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 
@@ -703,6 +749,7 @@ $('pick').onchange=async e=>{
  e.target.value='';drawPhotos();
 };
 
+spHandleRedirect().finally(()=>{render();if(spTok())spLoadSDK()});
 tick();render();drawPhotos();weather();pull();setInterval(pull,60000);
 setInterval(tick,1000);
 setInterval(()=>{if(view==='cal'&&!scrim.classList.contains('open'))render()},60000);
