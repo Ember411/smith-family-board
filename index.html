@@ -274,8 +274,7 @@ let code='';try{code=localStorage.getItem('smith-code')||''}catch(e){}
 let synced=[],lastSync=null,stateAt=null,saving=false,pending=false,dirty=false;
 try{const c=JSON.parse(localStorage.getItem('smith-synced'));if(c){synced=c.events||[];lastSync=c.lastSync;stateAt=c.stateAt||null}}catch(e){}
 async function pull(){
- if(!code)return askCode();
- try{const r=await fetch(API+'?key='+encodeURIComponent(code));
+ try{const r=await fetch(API+(code?'?key='+encodeURIComponent(code):''));
   if(r.status===401){code='';try{localStorage.removeItem('smith-code')}catch(e){}return askCode('That code didn’t work. Try again.')}
   if(!r.ok)throw 0;const j=await r.json();
   synced=Array.isArray(j.events)?j.events:[];lastSync=j.lastSync;
@@ -306,10 +305,9 @@ let view='cal',start=new Date(),filter=null;
 function save(keep){
  if(S.sample&&!keep)delete S.sample;
  try{localStorage.setItem('smith-board',JSON.stringify(S))}catch(e){}
- if(!code)return;
  if(saving){pending=true;dirty=true;return}
  saving=true;dirty=false;
- fetch(API+'?action=state',{method:'POST',headers:{'x-board-key':code,'content-type':'application/json'},body:JSON.stringify(S)})
+ fetch(API+'?action=state',{method:'POST',headers:{'x-board-key':code||'','content-type':'application/json'},body:JSON.stringify(S)})
   .then(r=>r.ok?r.json():null).then(j=>{if(j&&j.stateAt)stateAt=j.stateAt}).catch(()=>{dirty=true})
   .finally(()=>{saving=false;if(pending){pending=false;save(true)}});
 }

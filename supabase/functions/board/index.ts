@@ -59,9 +59,8 @@ Deno.serve(async (req) => {
   const given = (req.headers.get("x-board-key") || url.searchParams.get("key") || "").trim().toLowerCase();
   const action = url.searchParams.get("action");
 
-  // Board saves its shared state
+  // Board saves its shared state (no household code required)
   if (req.method === "POST" && action === "state") {
-    if (!given || given !== (await key("read"))) return json({ error: "bad key" }, 401);
     const body = await req.text();
     if (body.length > 1500000) return json({ error: "too large" }, 413);
     let data: unknown;
@@ -72,7 +71,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, stateAt: at });
   }
 
-  // iPhone Shortcut pushes calendar events
+  // iPhone Shortcut pushes calendar events (still needs the sync key)
   if (req.method === "POST") {
     if (!given || given !== (await key("sync"))) return json({ error: "bad key" }, 401);
     const { data: cals } = await sb.from("board_calendars").select("name");
@@ -102,7 +101,6 @@ Deno.serve(async (req) => {
 
   // Who has a job right now (used by the phone Shortcut)
   if (req.method === "GET" && action === "job") {
-    if (!given || given !== (await key("read"))) return json({ error: "bad key" }, 401);
     const id = (url.searchParams.get("id") || "garbage").toLowerCase();
     const a = jobAssignee(await loadState(), id);
     if (!a) return json({ assigned: false, error: "no such job" }, 404);
@@ -112,7 +110,6 @@ Deno.serve(async (req) => {
   }
 
   if (req.method === "GET") {
-    if (!given || given !== (await key("read"))) return json({ error: "bad key" }, 401);
     const from = new Date(Date.now() - 45 * 864e5).toISOString();
     const [ev, log, st] = await Promise.all([
       sb.from("cal_events").select("calendar,title,starts_at,ends_at,all_day").gte("starts_at", from).order("starts_at").limit(1000),
