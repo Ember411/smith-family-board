@@ -280,6 +280,41 @@ input[type=text],input[type=tel],input[type=date],input[type=time],select,textar
 .pill.on{background:var(--c);color:#fff}
 .pill.gear{border-color:var(--line);color:var(--mute)}
 .clock{font-family:Playfair,'Abril Fatface',Didot,'Bodoni 72',serif;font-weight:900;font-variation-settings:'opsz' 1200,'wdth' 100,'wght' 900;font-optical-sizing:none;font-variant-numeric:lining-nums proportional-nums;font-feature-settings:'lnum' 1,'pnum' 1;letter-spacing:-.035em;font-size:clamp(64px,6.4vw,124px);line-height:.9}
+
+/* ===== poster-calendar palette: each panel a pastel with a punchy text color ===== */
+:root{color-scheme:light;--bg:#f3efe8;--panel:#f8f5ef;--panel2:#efebe3;--ink:#1f2340;--mute:#6d6a72;--line:#d9d2c6;--accent:#c8232c;--warn:#c8232c;
+ --tick:#cdd34f;--tickink:#e04a2c;--gold:#d9a43a;--peach:#dda88e;--lav:#b5b9d3;--sage:#cdd34f;--ice:#8ed0da;--indigo:#2b3d7c;--coral:#e04a2c}
+body{background:var(--bg)}
+/* header: pink panel, red type */
+.top{background:#e8c6d1;border-color:#e0b5c3}
+.top .hey,.top .clock,.top .date,.top .temp{color:#c8232c}.top .clock small{color:#7a3d6e}
+.top .dow,.top .wxs,.top .cond{color:#8e2b3a}.top .wxs b{color:#c8232c}
+/* calendar: warm white sheet, navy type, thin poster grid lines */
+.board{background:#f1eee7;border-color:#ddd6ca}
+.wkhd span{color:#c8232c}.wkhd span:first-child,.wkhd span:last-child{color:#c8232c}
+.cell{background:transparent;border:1px solid rgba(31,35,64,.28);border-radius:4px}
+.cell:hover{border-color:#1f2340}
+.dn{color:#22406b}.cell.today .dn{background:#c8232c;color:#fff}
+.wk.cur .cell{background:#dadcf0;border-color:rgba(43,61,124,.45)}
+.wk.cur .add{background:#f8f5ef;border-color:rgba(43,61,124,.35);color:#22406b}
+.mtag{color:#c8232c}
+.ev.mini span{color:#1f2340}
+/* ticker: chartreuse band, red-orange caps */
+.ticker{background:#cdd34f}.ticker span{color:#e04a2c}
+/* photo: aqua; chores: mustard with plum type */
+.photo{background:#8ed0da;border-color:#7cc3cd}
+.photo .ph{color:#22406b}.photo .ph b{color:#22406b !important}
+.jobcard{background:#d9a43a;border-color:#c99633}
+.jh h3{color:#7a3d6e}.jh h3::before{color:#7a3d6e}.jh span{color:#6a3a1e}
+.jr{background:#f6e3b8;border-color:rgba(122,61,110,.25)}
+/* bottom tabs: periwinkle with dark green type */
+.tab{background:#b5b9d3;border-color:#a7acc9;color:#2f5944}
+.tab.on{background:#2f5944;border-color:#2f5944;color:#dadcf0}
+/* buttons */
+.btn{background:#f8f5ef;color:#1f2340}.btn.pri{background:#c8232c;border-color:#c8232c;color:#fff}
+.view h2{color:#22406b}.view h2::after{background:linear-gradient(90deg,#c8232c 0 25%,#d9a43a 0 50%,#2f5944 0 75%,#2c64b5 0)}
+.sub{color:#c8232c}
+.pill.gear{background:#f8f5ef}
 </style>
 </head>
 <body>
@@ -325,7 +360,7 @@ function seed(){
  const t=new Date(),d0=ymd(t),d1=ymd(addD(t,1)),d2=ymd(addD(t,2));
  const J='jeremy',A='annie';
  return {ticker:'Happy Thanksgiving week from the Smiths!',
-  members:[{id:J,name:'Jeremy',color:'#3e5b6b'},{id:A,name:'Annie',color:'#c96f9a'},{id:'brooklyn',name:'Brooklyn',color:'#cf6447'},{id:'dutch',name:'Dutch',color:'#7a7034'},{id:'landyn',name:'Landyn',color:'#c9786a'},{id:'cooper',name:'Cooper',color:'#7a4330'},{id:'brighton',name:'Brighton',color:'#64808e'},{id:'holland',name:'Holland',color:'#9c82b5'}],
+  members:[{id:J,name:'Jeremy',color:'#2b3d7c'},{id:A,name:'Annie',color:'#a84d8e'},{id:'brooklyn',name:'Brooklyn',color:'#c8232c'},{id:'dutch',name:'Dutch',color:'#2f5944'},{id:'landyn',name:'Landyn',color:'#d9456b'},{id:'cooper',name:'Cooper',color:'#7e7a2e'},{id:'brighton',name:'Brighton',color:'#2c64b5'},{id:'holland',name:'Holland',color:'#7a3d6e'}],
   calMap:{'Fire Shifts':[J],"Annie's Calendar":[A],'Kids Calendar':['dutch','cooper']},
   events:[],
   meals:{Thursday:'Thanksgiving!'},
@@ -590,12 +625,12 @@ function wireMsg(){
 const SP_REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
 const SP_SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-modify-private';
 const SEED=[
- {id:'country',name:'Country',a:'#bf6b42',b:'#e3a44a',t:[['Tennessee Whiskey','Chris Stapleton'],['Jesus, Take the Wheel','Carrie Underwood'],['Humble and Kind','Tim McGraw'],['Die a Happy Man','Thomas Rhett'],['When It Rains It Pours','Luke Combs'],['Beautiful Crazy','Luke Combs'],['Chicken Fried','Zac Brown Band'],['Wagon Wheel','Darius Rucker'],['Speechless','Dan + Shay'],['Bless the Broken Road','Rascal Flatts'],['Then','Brad Paisley'],['Heaven','Kane Brown']]},
- {id:'grunge',name:'90s Alternative & Grunge',a:'#3e5b6b',b:'#7a7034',t:[['Smells Like Teen Spirit','Nirvana'],['Come As You Are','Nirvana'],['Black Hole Sun','Soundgarden'],['Interstate Love Song','Stone Temple Pilots'],['Plush','Stone Temple Pilots'],['Even Flow','Pearl Jam'],['Everlong','Foo Fighters'],['Learn to Fly','Foo Fighters'],['1979','The Smashing Pumpkins'],['Today','The Smashing Pumpkins'],['Buddy Holly','Weezer'],['Say It Ain\'t So','Weezer'],['Wonderwall','Oasis'],['Losing My Religion','R.E.M.'],['Iris','Goo Goo Dolls'],['Linger','The Cranberries'],['Glycerine','Bush']]},
- {id:'2000s',name:'2000s Sing-Along',a:'#c96f9a',b:'#cf6447',t:[['Complicated','Avril Lavigne'],['Sk8er Boi','Avril Lavigne'],['I\'m with You','Avril Lavigne'],['Since U Been Gone','Kelly Clarkson'],['Because of You','Kelly Clarkson'],['Behind These Hazel Eyes','Kelly Clarkson'],['Breakaway','Kelly Clarkson'],['All You Wanted','Michelle Branch'],['A Thousand Miles','Vanessa Carlton'],['You Belong With Me','Taylor Swift'],['Unwritten','Natasha Bedingfield'],['Party In The U.S.A.','Miley Cyrus'],['Bleeding Love','Leona Lewis'],['Hey There Delilah','Plain White T\'s']]},
- {id:'kids',name:'Kids',a:'#64808e',b:'#969146',t:[['Happy','Pharrell Williams'],['CAN\'T STOP THE FEELING!','Justin Timberlake'],['Let It Go','Idina Menzel'],['How Far I\'ll Go','Auli\'i Cravalho'],['We Don\'t Talk About Bruno','Carolina Gaitán'],['Surface Pressure','Jessica Darrow'],['Try Everything','Shakira'],['Shake It Off','Taylor Swift'],['Roar','Katy Perry'],['You\'ve Got a Friend in Me','Randy Newman'],['Under the Sea','Samuel E. Wright'],['Hakuna Matata','Nathan Lane']]},
- {id:'sunday',name:'Sunday Sounds',a:'#9c82b5',b:'#d4a03f',t:[['Nearer, My God, to Thee','The Tabernacle Choir at Temple Square'],['Come, Thou Fount of Every Blessing','The Tabernacle Choir at Temple Square'],['I Am a Child of God','The Tabernacle Choir at Temple Square'],['Amazing Grace','The Tabernacle Choir at Temple Square'],['Be Still, My Soul','The Tabernacle Choir at Temple Square'],['Abide with Me','The Tabernacle Choir at Temple Square'],['Called to Serve','The Tabernacle Choir at Temple Square'],['You Say','Lauren Daigle'],['Oceans (Where Feet May Fail)','Hillsong UNITED'],['What A Beautiful Name','Hillsong Worship'],['Good Good Father','Chris Tomlin'],['This Is Amazing Grace','Phil Wickham'],['Graves Into Gardens','Elevation Worship'],['Reckless Love','Cory Asbury'],['Goodness of God','Bethel Music'],['10,000 Reasons (Bless the Lord)','Matt Redman'],['I Can Only Imagine','MercyMe'],['Way Maker','Leeland']]}];
-const CUSTOM_COL=[['#7a4330','#bf6b42'],['#7a7034','#969146'],['#3e5b6b','#64808e'],['#c9786a','#e8ac76']];
+ {id:'country',name:'Country',a:'#a9302c',b:'#d9a43a',t:[['Tennessee Whiskey','Chris Stapleton'],['Jesus, Take the Wheel','Carrie Underwood'],['Humble and Kind','Tim McGraw'],['Die a Happy Man','Thomas Rhett'],['When It Rains It Pours','Luke Combs'],['Beautiful Crazy','Luke Combs'],['Chicken Fried','Zac Brown Band'],['Wagon Wheel','Darius Rucker'],['Speechless','Dan + Shay'],['Bless the Broken Road','Rascal Flatts'],['Then','Brad Paisley'],['Heaven','Kane Brown']]},
+ {id:'grunge',name:'90s Alternative & Grunge',a:'#2f5944',b:'#22406b',t:[['Smells Like Teen Spirit','Nirvana'],['Come As You Are','Nirvana'],['Black Hole Sun','Soundgarden'],['Interstate Love Song','Stone Temple Pilots'],['Plush','Stone Temple Pilots'],['Even Flow','Pearl Jam'],['Everlong','Foo Fighters'],['Learn to Fly','Foo Fighters'],['1979','The Smashing Pumpkins'],['Today','The Smashing Pumpkins'],['Buddy Holly','Weezer'],['Say It Ain\'t So','Weezer'],['Wonderwall','Oasis'],['Losing My Religion','R.E.M.'],['Iris','Goo Goo Dolls'],['Linger','The Cranberries'],['Glycerine','Bush']]},
+ {id:'2000s',name:'2000s Sing-Along',a:'#d9456b',b:'#a84d8e',t:[['Complicated','Avril Lavigne'],['Sk8er Boi','Avril Lavigne'],['I\'m with You','Avril Lavigne'],['Since U Been Gone','Kelly Clarkson'],['Because of You','Kelly Clarkson'],['Behind These Hazel Eyes','Kelly Clarkson'],['Breakaway','Kelly Clarkson'],['All You Wanted','Michelle Branch'],['A Thousand Miles','Vanessa Carlton'],['You Belong With Me','Taylor Swift'],['Unwritten','Natasha Bedingfield'],['Party In The U.S.A.','Miley Cyrus'],['Bleeding Love','Leona Lewis'],['Hey There Delilah','Plain White T\'s']]},
+ {id:'kids',name:'Kids',a:'#2c64b5',b:'#e04a2c',t:[['Happy','Pharrell Williams'],['CAN\'T STOP THE FEELING!','Justin Timberlake'],['Let It Go','Idina Menzel'],['How Far I\'ll Go','Auli\'i Cravalho'],['We Don\'t Talk About Bruno','Carolina Gaitán'],['Surface Pressure','Jessica Darrow'],['Try Everything','Shakira'],['Shake It Off','Taylor Swift'],['Roar','Katy Perry'],['You\'ve Got a Friend in Me','Randy Newman'],['Under the Sea','Samuel E. Wright'],['Hakuna Matata','Nathan Lane']]},
+ {id:'sunday',name:'Sunday Sounds',a:'#7a3d6e',b:'#8e8a3c',t:[['Nearer, My God, to Thee','The Tabernacle Choir at Temple Square'],['Come, Thou Fount of Every Blessing','The Tabernacle Choir at Temple Square'],['I Am a Child of God','The Tabernacle Choir at Temple Square'],['Amazing Grace','The Tabernacle Choir at Temple Square'],['Be Still, My Soul','The Tabernacle Choir at Temple Square'],['Abide with Me','The Tabernacle Choir at Temple Square'],['Called to Serve','The Tabernacle Choir at Temple Square'],['You Say','Lauren Daigle'],['Oceans (Where Feet May Fail)','Hillsong UNITED'],['What A Beautiful Name','Hillsong Worship'],['Good Good Father','Chris Tomlin'],['This Is Amazing Grace','Phil Wickham'],['Graves Into Gardens','Elevation Worship'],['Reckless Love','Cory Asbury'],['Goodness of God','Bethel Music'],['10,000 Reasons (Bless the Lord)','Matt Redman'],['I Can Only Imagine','MercyMe'],['Way Maker','Leeland']]}];
+const CUSTOM_COL=[['#2b3d7c','#2c64b5'],['#c8232c','#e04a2c'],['#2f5944','#8e8a3c'],['#7a3d6e','#a84d8e']];
 let sp=null,spDevice=null,spState=null,curList=null,shuffleOn=true,spVol=70,spMine=[],spBusy='',spErr='';
 const spCfg=()=>{S.spotify=S.spotify||{};return S.spotify};
 const spTok=()=>{try{return JSON.parse(lsGet('smith-sp-token')||'null')}catch(e){return null}};
@@ -763,7 +798,7 @@ function membersForm(){
  const draw=()=>{$('ml').innerHTML=ms.map((m,i)=>'<div class="mrow"><button type="button" class="av" style="--c:'+esc(m.color)+'" data-ph="'+i+'" aria-label="Choose photo for '+esc(m.name||'person')+'">'+(okPic(m.photo)?'<img alt="" src="'+m.photo+'">':'+')+'</button><input type="text" data-i="'+i+'" value="'+esc(m.name)+'" aria-label="Name" placeholder="Name"><input type="tel" data-p="'+i+'" value="'+esc(m.phone||'')+'" aria-label="Mobile number for reminders" placeholder="Mobile (for texts)"><input type="color" data-c="'+i+'" value="'+esc(m.color)+'" aria-label="Colour"><button type="button" class="btn" data-r="'+i+'" aria-label="Remove">✕</button></div>').join('')};
  open('<h2>Family</h2><p style="color:var(--mute);margin-top:-6px">Tap a circle to add a photo. Mobile numbers are used for chore reminder texts.</p><input type="file" id="mpic" accept="image/*" hidden><div id="ml"></div><button type="button" class="btn" id="madd">+ Add person</button><div class="acts"><button type="button" class="btn" id="mcan">Cancel</button><button type="button" class="btn pri" id="msave">Save</button></div>');
  draw();
- const pal=['#bf6b42','#969146','#d4a03f','#6f9a8d','#d88e7f','#8a6fa8','#4f7486'];
+ const pal=['#e04a2c','#22406b','#a9302c','#8e8a3c','#d9456b','#2f5944','#7a3d6e'];
  $('ml').oninput=e=>{const t=e.target;if(t.dataset.i)ms[t.dataset.i].name=t.value;if(t.dataset.p)ms[t.dataset.p].phone=t.value.trim();if(t.dataset.c)ms[t.dataset.c].color=t.value};
  let phI=-1;
  $('ml').onclick=e=>{const p=e.target.closest('[data-ph]');if(p){phI=+p.dataset.ph;$('mpic').click();return}const b=e.target.closest('[data-r]');if(b){ms.splice(+b.dataset.r,1);draw()}};
@@ -808,7 +843,7 @@ $('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():do
 /* photos: kept on this device */
 let photos=[],pi=0;
 try{photos=JSON.parse(localStorage.getItem('smith-photos'))||[]}catch(e){}
-const SCENE='<svg viewBox="0 0 200 140" aria-hidden="true"><rect x="10" y="10" width="180" height="120" rx="14" fill="#ccdde3" opacity=".7"/><circle cx="148" cy="42" r="14" fill="#e3a44a"/><path d="M10 118 70 60l40 40 22-20 58 50v6a14 14 0 0 1-14 14H24a14 14 0 0 1-14-14z" fill="#bf6b42" opacity=".85"/><path d="M10 124 52 92l36 38H24a14 14 0 0 1-14-6z" fill="#7a7034" opacity=".9"/><text x="28" y="40" font-family="Caveat,cursive" font-size="20" fill="#cf6447">✱</text></svg>';
+const SCENE='<svg viewBox="0 0 200 140" aria-hidden="true"><rect x="10" y="10" width="180" height="120" rx="14" fill="#ffffff" opacity=".35"/><circle cx="148" cy="42" r="14" fill="#cdd34f"/><path d="M10 118 70 60l40 40 22-20 58 50v6a14 14 0 0 1-14 14H24a14 14 0 0 1-14-14z" fill="#2b3d7c" opacity=".85"/><path d="M10 124 52 92l36 38H24a14 14 0 0 1-14-6z" fill="#c8232c" opacity=".9"/><text x="28" y="40" font-family="Caveat,cursive" font-size="20" fill="#c8232c">✱</text></svg>';
 function drawPhotos(){
  const p=$('pin');
  if(!photos.length){p.innerHTML='<div class="ph"><div>'+SCENE+'<b style="color:var(--ink);font-size:18px">Family photos</b><br>Add pictures from this device and they’ll rotate here.<br><br><button class="btn pri" id="padd">Add photos</button></div></div>';return}
