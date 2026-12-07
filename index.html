@@ -961,8 +961,9 @@ let oldLocal=[];try{oldLocal=JSON.parse(localStorage.getItem('smith-photos'))||[
 function setPhotos(list){if(!Array.isArray(list))return;const k=list.map(p=>p.name).join(',');if(k===photoKey)return;photoKey=k;
  photos=list.map(p=>p.url);photoNames=list.map(p=>p.name);if(pi>=photos.length)pi=0;drawPhotos()}
 async function upPhoto(blob){const r=await fetch(API+'?action=photo',{method:'POST',headers:{'content-type':'image/jpeg'},body:blob});if(!r.ok)throw 0;const j=await r.json();setPhotos(j.photos)}
-async function migrateLocal(){if(!oldLocal.length)return;try{for(const d of oldLocal){if(!d.startsWith('data:image/jpeg'))continue;await upPhoto(await (await fetch(d)).blob())}
- localStorage.removeItem('smith-photos');oldLocal=[]}catch(e){}}
+let migrating=false;
+async function migrateLocal(){if(!oldLocal.length||migrating)return;migrating=true;try{for(const d of oldLocal){if(!d.startsWith('data:image/jpeg'))continue;await upPhoto(await (await fetch(d)).blob())}
+ localStorage.removeItem('smith-photos');oldLocal=[]}catch(e){}migrating=false}
 const SCENE='<svg viewBox="0 0 200 140" aria-hidden="true"><rect x="10" y="10" width="180" height="120" rx="14" fill="#ffffff" opacity=".35"/><circle cx="148" cy="42" r="14" fill="#cdd34f"/><path d="M10 118 70 60l40 40 22-20 58 50v6a14 14 0 0 1-14 14H24a14 14 0 0 1-14-14z" fill="#2b3d7c" opacity=".85"/><path d="M10 124 52 92l36 38H24a14 14 0 0 1-14-6z" fill="#c8232c" opacity=".9"/><text x="28" y="40" font-family="Caveat,cursive" font-size="20" fill="#c8232c">✱</text></svg>';
 function drawPhotos(){
  const p=$('pin');
