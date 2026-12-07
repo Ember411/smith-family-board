@@ -378,7 +378,10 @@ h2 .sc,h3 .sc{margin:0 .15em}
 .top .temp.t-hot{background:linear-gradient(180deg,#ffd36b 0%,#f29a3b 55%,#e2583a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 2.6s ease-in-out infinite}
 @keyframes shimmer{0%,100%{transform:skewX(0) translateY(0)}50%{transform:skewX(-1.5deg) translateY(-1px)}}
 .fx.ice{bottom:-.3em;height:.4em}
-.top .temp.t-freeze{margin:.12em 0 .22em}
+.top .temp.t-freeze{margin:.06em 0 .2em}
+.fx.glyphice{top:0;left:0;right:auto;bottom:auto;width:0;height:0}
+.fx.glyphice svg{position:absolute;left:0;top:0;pointer-events:none}
+.fx.glyphice .drip{animation:drip 3.8s ease-in infinite}
 .fx.cap{top:-.16em;height:.26em}
 .fx.ice svg,.fx.cap svg{width:100%;height:100%;display:block;overflow:visible}
 .fx.ice .drip{animation:drip 3.8s ease-in infinite}
@@ -542,16 +545,52 @@ function tempHTML(t,ic){
  const cls=t<32?'t-freeze':t<50?'t-cold':t<80?'t-mild':t<90?'t-warm':'t-hot';let fx='';
  const snowy=ic==='snow',wet=ic==='rain'||ic==='drizzle'||ic==='storm';
  const dots=(k,a)=>'<span class="fx '+k+'">'+a.map(([x,y,d])=>'<i style="left:'+x+'%;top:'+y+'%;animation-delay:'+d+'s"></i>').join('')+'</span>';
- if(snowy||t<32) fx+='<span class="fx cap"><svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 12 Q2 4 8 5 Q12 0 19 3 Q25 -1 31 4 Q37 1 43 4 Q50 0 56 3 Q63 -1 69 4 Q75 1 81 3 Q88 0 93 4 Q99 4 100 12Z" fill="#fff"/></svg></span>';
- if(t<32){
-  const ics=[[6,9],[13,16],[21,7],[30,13],[38,10],[47,18],[55,8],[63,14],[72,9],[80,15],[89,8],[95,11]];
-  fx+='<span class="fx ice"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><defs><linearGradient id="icg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8ed0da" stop-opacity=".6"/></linearGradient></defs>'+ics.map(([x,h])=>'<path d="M'+(x-3)+' 0 L'+(x+3)+' 0 L'+x+' '+h+'Z" fill="url(#icg)"/>').join('')+'<ellipse class="drip" cx="47" cy="20" rx="1.4" ry="2.2" fill="#d8f1f6"/><ellipse class="drip" cx="80" cy="16" rx="1.2" ry="2" fill="#d8f1f6" style="animation-delay:1.9s"/></svg></span>';
-  fx+=dots('spark',[[12,18,0],[58,4,.8],[84,40,1.6],[34,52,1.1]]);
- }
+ if(t<32) fx+=dots('spark',[[12,18,0],[58,4,.8],[84,40,1.6],[34,52,1.1]]);
  if(t>=80) fx+=dots('sweat',[[18,30,0],[52,18,.9],[78,36,1.7],[36,48,2.2]]);
  if(wet) fx+=dots('beads',[[10,25,0],[28,60,1],[46,35,2],[64,62,.5],[82,30,1.5],[90,66,2.6]]);
- return '<span class="temp '+cls+'">'+Math.round(t)+'°'+fx+'</span>';
+ const ice=t<32?2:t<50?1:snowy?1:0;
+ return '<span class="temp '+cls+'"'+(ice?' data-ice="'+ice+'"'+(snowy?' data-snow="1"':''):'')+'>'+Math.round(t)+'°'+fx+'</span>';
 }
+
+/* ice that grows off the actual shapes of the numbers */
+function iceUp(el){
+ el.querySelector('.fx.glyphice')?.remove();
+ const lvl=+el.dataset.ice,snow=el.dataset.snow==='1',tn=el.firstChild;if(!lvl||!tn||tn.nodeType!==3)return;
+ const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize),txt=tn.textContent;
+ const cv=document.createElement('canvas'),cx=cv.getContext('2d');const font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+ cx.font=font;try{cx.fontStretch=parseFloat(cs.fontStretch)<84?'condensed':parseFloat(cs.fontStretch)<95?'semi-condensed':'normal'}catch(e){}
+ const m=cx.measureText(txt),asc=m.fontBoundingBoxAscent||fs*.9,des=m.fontBoundingBoxDescent||fs*.25;
+ const W=Math.ceil(m.width)+4,H=Math.ceil(asc+des)+4;cv.width=W;cv.height=H;
+ cx.font=font;try{cx.fontStretch=parseFloat(cs.fontStretch)<84?'condensed':parseFloat(cs.fontStretch)<95?'semi-condensed':'normal'}catch(e){}
+ cx.fillStyle='#000';cx.textBaseline='alphabetic';cx.fillText(txt,2,2+asc);
+ const px=cx.getImageData(0,0,W,H).data,top=[],bot=[];
+ for(let x=0;x<W;x++){let t=-1,b=-1;for(let y=0;y<H;y++){if(px[(y*W+x)*4+3]>140){if(t<0)t=y;b=y}}top.push(t);bot.push(b)}
+ const r=document.createRange();r.selectNodeContents(tn);const tr=r.getBoundingClientRect(),er=el.getBoundingClientRect();
+ if(!tr.width)return;
+ const sx=tr.width/m.width,lh=tr.height,offY=(tr.top-er.top)+(lh-(asc+des))/2-2,offX=(tr.left-er.left)-2*sx;
+ const rnd=i=>{const v=Math.sin(i*12.9898+lvl*78.233)*43758.5453;return v-Math.floor(v)};
+ let svg='',crust='';
+ /* frost crust riding the top edge of every digit */
+ const th=fs*(lvl>1||snow?.07:.045);let run=[];
+ const flush=()=>{if(run.length>2){const up=run.map(([x,y],i)=>[x,y-th*(.55+.45*Math.abs(Math.sin(x*.35+i*.2)))]);
+  crust+='<path d="M'+up.map(([x,y])=>(offX+x*sx).toFixed(1)+' '+(offY+y).toFixed(1)).join(' L')+' L'+run.slice().reverse().map(([x,y])=>(offX+x*sx).toFixed(1)+' '+(offY+y+th*.9).toFixed(1)).join(' L')+'Z"/>'}run=[]};
+ for(let x=0;x<W;x++){const t=top[x];if(t<0||(run.length&&Math.abs(t-run[run.length-1][1])>fs*.06)){flush();if(t<0)continue}run.push([x,t])}flush();
+ svg+='<g fill="#fff" opacity=".96">'+crust+'</g>';
+ /* icicles hanging from the bottoms of the strokes */
+ const step=Math.max(4,fs*(lvl>1?.075:.11)),maxL=fs*(lvl>1?.34:.14);let icl='',drips='',k=0;
+ for(let x=2;x<W-2;x+=step*(.75+rnd(x)*.6)){x=Math.round(x);const b=bot[x];if(b<0)continue;
+  const w=Math.max(3,fs*(.035+rnd(x+1)*.035))/sx,hl=Math.round(w/2),L=bot[x-hl],R=bot[x+hl];
+  if(L<0||R<0||Math.abs(L-b)>fs*.04||Math.abs(R-b)>fs*.04)continue;
+  const len=maxL*(.35+rnd(x+2)*.65),y0=Math.min(L,b,R)-1.5,X=offX+x*sx,Y=offY+y0,hw=w*sx/2;
+  icl+='<path d="M'+(X-hw).toFixed(1)+' '+Y.toFixed(1)+' Q'+(X-hw*.35).toFixed(1)+' '+(Y+len*.55).toFixed(1)+' '+X.toFixed(1)+' '+(Y+len).toFixed(1)+' Q'+(X+hw*.35).toFixed(1)+' '+(Y+len*.55).toFixed(1)+' '+(X+hw).toFixed(1)+' '+Y.toFixed(1)+'Z"/>';
+  if(lvl>1&&len>maxL*.75&&k<3){drips+='<ellipse class="drip" cx="'+X.toFixed(1)+'" cy="'+(Y+len+2).toFixed(1)+'" rx="'+(fs*.018).toFixed(1)+'" ry="'+(fs*.028).toFixed(1)+'" style="animation-delay:'+(k*1.3).toFixed(1)+'s"/>';k++}}
+ svg+='<g fill="url(#icg2)">'+icl+'</g><g fill="#d8f1f6">'+drips+'</g>';
+ const box=document.createElement('span');box.className='fx glyphice';
+ box.innerHTML='<svg width="'+er.width+'" height="'+(er.height+fs*.5)+'" style="overflow:visible"><defs><linearGradient id="icg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d8f1f6" stop-opacity=".95"/><stop offset="1" stop-color="#8ed0da" stop-opacity=".55"/></linearGradient></defs>'+svg+'</svg>';
+ el.appendChild(box);
+}
+function iceAll(){document.querySelectorAll('.temp[data-ice]').forEach(iceUp)}
+document.fonts&&document.fonts.ready.then(iceAll);addEventListener('resize',()=>setTimeout(iceAll,200));
 const iconSVG=k=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+(ICON[k]||ICON.cloudy)+'</svg>';
 async function weather(){
  try{
@@ -559,7 +598,7 @@ async function weather(){
   const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
   const c=j.current,d=j.daily,[ic,lab]=wmo(c.weather_code,c.is_day);
   const ss=new Date(d.sunset[0]);
-  $('wx').innerHTML='<div class="wxs"><span>High / low</span><b>'+Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°</b><span>Wind</span><b>'+Math.round(c.wind_speed_10m)+' mph</b><span>UV</span><b>'+Math.round(d.uv_index_max[0])+'</b><span>Sunset</span><b>'+(ss.getHours()%12||12)+':'+pad(ss.getMinutes())+' PM</b></div><div><div class="now">'+iconSVG(ic)+tempHTML(c.temperature_2m,ic)+'</div><div class="cond">'+lab+' · Orem</div><div class="wxsay">'+(c.temperature_2m<32?'bundle up, it’s freezing!':c.temperature_2m<50?'grab a jacket ✱':c.temperature_2m<75?'pretty perfect out there':'stay cool today!')+'</div></div>';
+  $('wx').innerHTML='<div class="wxs"><span>High / low</span><b>'+Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°</b><span>Wind</span><b>'+Math.round(c.wind_speed_10m)+' mph</b><span>UV</span><b>'+Math.round(d.uv_index_max[0])+'</b><span>Sunset</span><b>'+(ss.getHours()%12||12)+':'+pad(ss.getMinutes())+' PM</b></div><div><div class="now">'+iconSVG(ic)+tempHTML(c.temperature_2m,ic)+'</div><div class="cond">'+lab+' · Orem</div><div class="wxsay">'+(c.temperature_2m<32?'bundle up, it’s freezing!':c.temperature_2m<50?'grab a jacket ✱':c.temperature_2m<75?'pretty perfect out there':'stay cool today!')+'</div></div>';iceAll();
  }catch(e){
   $('wx').innerHTML='<div class="wxs"><span>Weather</span><b>Orem, UT</b><span></span><span>Shows live on the wall display</span></div>';
  }
