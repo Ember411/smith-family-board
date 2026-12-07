@@ -488,19 +488,37 @@ function tick(){
  $('clock').innerHTML=h+':'+pad(n.getMinutes())+'<small>'+(n.getHours()>=12?'PM':'AM')+'</small>';
 }
 /* weather (Open-Meteo, no key) */
-const ICON={sun:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9" fill="#f2a516"/><g stroke="#f2a516" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></g></svg>',
- cloud:'<svg viewBox="0 0 48 48"><circle cx="18" cy="18" r="7" fill="#f2a516"/><path d="M14 38h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13z" fill="#aab4bd"/></svg>',
- rain:'<svg viewBox="0 0 48 48"><path d="M12 30h24a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-3 13z" fill="#8f9aa5"/><g stroke="#3d8bfd" stroke-width="3" stroke-linecap="round"><path d="M16 36l-2 6M25 36l-2 6M34 36l-2 6"/></g></svg>',
- snow:'<svg viewBox="0 0 48 48"><path d="M12 30h24a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-3 13z" fill="#aab4bd"/><g fill="#7cc4ff"><circle cx="16" cy="39" r="2.5"/><circle cx="25" cy="42" r="2.5"/><circle cx="34" cy="39" r="2.5"/></g></svg>'};
-function wmo(c){if(c===0)return['sun','Sunny'];if(c<=2)return['cloud','Partly cloudy'];if(c===3)return['cloud','Cloudy'];if(c<=48)return['cloud','Fog'];
- if(c<=67||(c>=80&&c<=82))return['rain','Rain'];if(c<=77||c===85||c===86)return['snow','Snow'];return['rain','Storms']}
+const SUNC='#e3a44a',CLD='#e9eef0',CLD2='#b9c4c9',DROP='#8ed0da',SNOW='#ffffff',BOLT='#cdd34f',MOON='#f3e3b4';
+const cloudP=(x,y,s,f)=>'<path transform="translate('+x+' '+y+') scale('+s+')" d="M10 30h26a9 9 0 0 0 0-18 12 12 0 0 0-23 3.5A7.5 7.5 0 0 0 10 30z" fill="'+f+'"/>';
+const sunG=(cx,cy,r)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+SUNC+'"/><g stroke="'+SUNC+'" stroke-width="3" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180,x1=cx+Math.cos(t)*(r+4),y1=cy+Math.sin(t)*(r+4),x2=cx+Math.cos(t)*(r+9),y2=cy+Math.sin(t)*(r+9);return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'"/>'}).join('')+'</g>';
+const moonG=(cx,cy,r)=>'<path d="M'+(cx+r*.35)+' '+(cy-r)+'a'+r+' '+r+' 0 1 0 '+(r*.65)+' '+(r*1.55)+'A'+(r*.8)+' '+(r*.8)+' 0 0 1 '+(cx+r*.35)+' '+(cy-r)+'z" fill="'+MOON+'"/>';
+const drops=n=>'<g stroke="'+DROP+'" stroke-width="3" stroke-linecap="round">'+Array.from({length:n},(_,i)=>'<path d="M'+(15+i*9)+' 36l-2 6"/>').join('')+'</g>';
+const flakes='<g fill="'+SNOW+'" stroke="'+CLD2+'" stroke-width=".8">'+[[16,39],[25,43],[34,39]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.6"/>').join('')+'</g>';
+const ICON={
+ clear:sunG(24,24,9), clearN:moonG(22,24,11),
+ partly:sunG(17,17,7)+cloudP(6,12,.95,CLD), partlyN:moonG(17,17,8)+cloudP(6,12,.95,CLD),
+ cloudy:cloudP(2,4,1.05,CLD2)+cloudP(8,10,.95,CLD),
+ fog:cloudP(4,0,.95,CLD)+'<g stroke="'+CLD2+'" stroke-width="3" stroke-linecap="round"><path d="M8 36h32M12 42h24"/></g>',
+ drizzle:cloudP(4,0,.95,CLD)+drops(3), rain:cloudP(4,0,.95,CLD2)+drops(4),
+ snow:cloudP(4,0,.95,CLD)+flakes,
+ storm:cloudP(4,0,.95,CLD2)+'<path d="M26 30l-6 9h5l-3 8 9-11h-5l3-6z" fill="'+BOLT+'"/>'};
+function wmo(c,day){const d=day!==0;
+ if(c===0)return[d?'clear':'clearN',d?'Sunny':'Clear'];
+ if(c<=2)return[d?'partly':'partlyN','Partly cloudy'];
+ if(c===3)return['cloudy','Cloudy'];
+ if(c<=48)return['fog','Foggy'];
+ if(c<=57)return['drizzle','Drizzle'];
+ if(c<=67||(c>=80&&c<=82))return['rain',c>=65||c===82?'Heavy rain':'Rain'];
+ if(c<=77||c===85||c===86)return['snow',c>=75||c===86?'Heavy snow':'Snow'];
+ return['storm','Thunderstorms']}
+const iconSVG=k=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+(ICON[k]||ICON.cloudy)+'</svg>';
 async function weather(){
  try{
-  const u='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,uv_index_max,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver&forecast_days=1';
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=temperature_2m,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,uv_index_max,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver&forecast_days=1';
   const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
-  const c=j.current,d=j.daily,[ic,lab]=wmo(c.weather_code);
+  const c=j.current,d=j.daily,[ic,lab]=wmo(c.weather_code,c.is_day);
   const ss=new Date(d.sunset[0]);
-  $('wx').innerHTML='<div class="wxs"><span>High / low</span><b>'+Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°</b><span>Wind</span><b>'+Math.round(c.wind_speed_10m)+' mph</b><span>UV</span><b>'+Math.round(d.uv_index_max[0])+'</b><span>Sunset</span><b>'+(ss.getHours()%12||12)+':'+pad(ss.getMinutes())+' PM</b></div><div><div class="now">'+ICON[ic]+'<span class="temp">'+Math.round(c.temperature_2m)+'°</span></div><div class="cond">'+lab+' · Orem</div><div class="wxsay">'+(c.temperature_2m<32?'bundle up, it’s freezing!':c.temperature_2m<50?'grab a jacket ✱':c.temperature_2m<75?'pretty perfect out there':'stay cool today!')+'</div></div>';
+  $('wx').innerHTML='<div class="wxs"><span>High / low</span><b>'+Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°</b><span>Wind</span><b>'+Math.round(c.wind_speed_10m)+' mph</b><span>UV</span><b>'+Math.round(d.uv_index_max[0])+'</b><span>Sunset</span><b>'+(ss.getHours()%12||12)+':'+pad(ss.getMinutes())+' PM</b></div><div><div class="now">'+iconSVG(ic)+'<span class="temp">'+Math.round(c.temperature_2m)+'°</span></div><div class="cond">'+lab+' · Orem</div><div class="wxsay">'+(c.temperature_2m<32?'bundle up, it’s freezing!':c.temperature_2m<50?'grab a jacket ✱':c.temperature_2m<75?'pretty perfect out there':'stay cool today!')+'</div></div>';
  }catch(e){
   $('wx').innerHTML='<div class="wxs"><span>Weather</span><b>Orem, UT</b><span></span><span>Shows live on the wall display</span></div>';
  }
