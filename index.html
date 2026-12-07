@@ -173,7 +173,7 @@ input[type=text],input[type=tel],input[type=date],input[type=time],select,textar
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--c);color:color-mix(in srgb,var(--c) 75%,var(--ink));font-weight:800}
 .chip.on{background:var(--c);color:#fff}
-.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 56px 44px;align-items:center;gap:8px;margin-bottom:8px}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 48px 48px 44px;align-items:center;gap:8px;margin-bottom:8px}
 .jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:22px}
 .job{border-radius:18px;padding:14px 16px;background:color-mix(in srgb,var(--c,#7d8580) 16%,var(--panel));border:2px solid color-mix(in srgb,var(--c,#7d8580) 45%,transparent)}
 .job h3{font-size:22px;margin-bottom:2px}.job p{margin:0 0 10px;color:var(--mute);font-size:14px}
@@ -315,6 +315,16 @@ body{background:var(--bg)}
 .view h2{color:#22406b}.view h2::after{background:linear-gradient(90deg,#c8232c 0 25%,#d9a43a 0 50%,#2f5944 0 75%,#2c64b5 0)}
 .sub{color:#c8232c}
 .pill.gear{background:#f8f5ef}
+
+/* two-color pairs: each person's outline color + coordinating text color */
+.pill{border:3px solid var(--o);color:var(--c);background:transparent}
+.pill.on{background:var(--o);color:var(--c);border-color:var(--o)}
+.ev.big,.ev.big.multi{background:#fbf8f3;color:var(--c);border:3px solid var(--o);box-shadow:none}
+.ev.big .t{color:var(--c);opacity:.8}.ev.big h3{color:var(--c)}
+.ev.big.past{opacity:.5;filter:none}
+.ev.big .faces .av{border-color:#fbf8f3}
+.ev.mini i{background:var(--c);box-shadow:0 0 0 2px var(--o)}
+.jr{border:3px solid var(--o);background:#fbf3e0}.jr .jt b{color:var(--c)}.jr .jt small{color:var(--c)}
 </style>
 </head>
 <body>
@@ -360,7 +370,7 @@ function seed(){
  const t=new Date(),d0=ymd(t),d1=ymd(addD(t,1)),d2=ymd(addD(t,2));
  const J='jeremy',A='annie';
  return {ticker:'Happy Thanksgiving week from the Smiths!',
-  members:[{id:J,name:'Jeremy',color:'#2b3d7c'},{id:A,name:'Annie',color:'#a84d8e'},{id:'brooklyn',name:'Brooklyn',color:'#c8232c'},{id:'dutch',name:'Dutch',color:'#2f5944'},{id:'landyn',name:'Landyn',color:'#d9456b'},{id:'cooper',name:'Cooper',color:'#7e7a2e'},{id:'brighton',name:'Brighton',color:'#2c64b5'},{id:'holland',name:'Holland',color:'#7a3d6e'}],
+  members:[{id:J,name:'Jeremy',color:'#2b3d7c',color2:'#8ed0da'},{id:A,name:'Annie',color:'#a84d8e',color2:'#e7a54c'},{id:'brooklyn',name:'Brooklyn',color:'#c8232c',color2:'#e7c3cf'},{id:'dutch',name:'Dutch',color:'#2f5944',color2:'#b5b9d3'},{id:'landyn',name:'Landyn',color:'#d9456b',color2:'#dda88e'},{id:'cooper',name:'Cooper',color:'#7e7a2e',color2:'#d5959a'},{id:'brighton',name:'Brighton',color:'#2c64b5',color2:'#cdd34f'},{id:'holland',name:'Holland',color:'#7a3d6e',color2:'#d9a43a'}],
   calMap:{'Fire Shifts':[J],"Annie's Calendar":[A],'Kids Calendar':['dutch','cooper']},
   events:[],
   meals:{Thursday:'Thanksgiving!'},
@@ -503,8 +513,9 @@ function photoEditor(file,color){return new Promise(async done=>{
   st.textContent='Background removed. Drag and zoom to fit.';drawP();
  }catch(e){rm=false;chk.checked=false;chk.disabled=true;st.textContent='Couldn’t remove the background on this device. Drag and zoom to fit.';drawP()}
 })}
+const oc=m=>m&&/^#[0-9a-f]{6}$/i.test(m.color2||'')?m.color2:'color-mix(in srgb,'+(m&&m.color||'#888')+' 35%,#fff)';
 function people(){
- $('people').innerHTML=S.members.map(m=>'<button class="pill'+(filter===m.id?' on':filter?' dim':'')+'" style="--c:'+esc(m.color)+'" data-m="'+esc(m.id)+'">'+av(m)+'<span>'+esc(m.name)+'</span></button>').join('')+
+ $('people').innerHTML=S.members.map(m=>'<button class="pill'+(filter===m.id?' on':filter?' dim':'')+'" style="--c:'+esc(m.color)+';--o:'+esc(oc(m))+'" data-m="'+esc(m.id)+'">'+av(m)+'<span>'+esc(m.name)+'</span></button>').join('')+
  '<button class="pill gear" id="gear" aria-label="Edit family members">⚙︎</button>';
 }
 /* calendar */
@@ -513,7 +524,7 @@ function dayEvents(k){const e=S.events.filter(x=>x.date===k).concat(syncedFor(k)
  e.sort((a,b)=>(mins(a.start)??-1)-(mins(b.start)??-1));return e}
 function evCard(e,k,mode){
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),today=ymd(now);
- const ms=e.who.map(mem).filter(Boolean),c=ms[0]?.color||'#6b726d',c2=ms[ms.length-1]?.color||c;
+ const ms=e.who.map(mem).filter(Boolean),c=ms[0]?.color||'#6b726d',c2=ms[ms.length-1]?.color||c,o=ms[0]?oc(ms[0]):'#d9d2c6';
  const s=mins(e.start),en=mins(e.end);
  let cls='ev '+mode+(ms.length>1?' multi':''),badge='';
  if(k<today||(k===today&&!e.overnight&&en!=null&&en<=nowM))cls+=' past';
@@ -522,7 +533,7 @@ function evCard(e,k,mode){
  const t=e.start?fmtT(e.start)+(mode==='big'&&e.end?' – '+fmtT(e.end)+(e.overnight?' next day':''):''):'All day';
  const lab=esc(e.title+(ms.length?', with '+ms.map(m=>m.name).join(', '):''));
  if(mode==='mini')return '<button class="'+cls+'" style="--c:'+esc(c)+';--c2:'+esc(c2)+'" data-ev="'+esc(e.id)+'" data-k="'+k+'" aria-label="'+lab+'"><i></i><span>'+(e.start?'<em>'+fmtT(e.start).replace(':00','').replace(' ','').toLowerCase()+'</em> ':'')+esc(e.title)+'</span></button>';
- return '<button class="'+cls+'" style="--c:'+esc(c)+';--c2:'+esc(c2)+'" data-ev="'+esc(e.id)+'" data-k="'+k+'" aria-label="'+lab+'">'+(ms.length?'<div class="faces">'+ms.map(av).join('')+'</div>':'')+'<h3>'+esc(e.title)+'</h3><div class="t">'+t+badge+'</div></button>';
+ return '<button class="'+cls+'" style="--c:'+esc(c)+';--c2:'+esc(c2)+';--o:'+esc(o)+'" data-ev="'+esc(e.id)+'" data-k="'+k+'" aria-label="'+lab+'">'+(ms.length?'<div class="faces">'+ms.map(av).join('')+'</div>':'')+'<h3>'+esc(e.title)+'</h3><div class="t">'+t+badge+'</div></button>';
 }
 function cal(){
  const now=new Date(),today=ymd(now);
@@ -566,7 +577,7 @@ function jobCard(){
  normJobs();
  const n=new Date(),nm=new Date(n.getFullYear(),n.getMonth()+1,1);
  $('jobcard').innerHTML='<div class="jh"><h3>Chores · '+MONTHS[n.getMonth()]+'</h3><span>Switch '+MONTHS[nm.getMonth()].slice(0,3)+' 1</span></div><div class="jl">'+S.jobs.map(j=>{const ws=whoOf(j).map(mem).filter(Boolean);
-  return '<button class="jr" data-v2="chores" style="--c:'+esc(ws[0]?.color||'#7d8580')+'"><span class="jfaces">'+(ws.length?ws.map(av).join(''):'<span class="av" style="--c:#9aa39f">?</span>')+'</span><span class="jt"><b>'+esc(j.name)+'</b><small>'+(ws.length?ws.map(m=>esc(m.name)).join(' & '):'Not assigned')+'</small></span></button>'}).join('')+'</div>';
+  return '<button class="jr" data-v2="chores" style="--c:'+esc(ws[0]?.color||'#7d8580')+';--o:'+esc(ws[0]?oc(ws[0]):'#d9d2c6')+'"><span class="jfaces">'+(ws.length?ws.map(av).join(''):'<span class="av" style="--c:#9aa39f">?</span>')+'</span><span class="jt"><b>'+esc(j.name)+'</b><small>'+(ws.length?ws.map(m=>esc(m.name)).join(' & '):'Not assigned')+'</small></span></button>'}).join('')+'</div>';
 }
 function meals(){
  const td=DAYS[new Date().getDay()];
@@ -795,11 +806,11 @@ function tickerForm(){
 }
 function membersForm(){
  let ms=S.members.map(m=>({...m}));
- const draw=()=>{$('ml').innerHTML=ms.map((m,i)=>'<div class="mrow"><button type="button" class="av" style="--c:'+esc(m.color)+'" data-ph="'+i+'" aria-label="Choose photo for '+esc(m.name||'person')+'">'+(okPic(m.photo)?'<img alt="" src="'+m.photo+'">':'+')+'</button><input type="text" data-i="'+i+'" value="'+esc(m.name)+'" aria-label="Name" placeholder="Name"><input type="tel" data-p="'+i+'" value="'+esc(m.phone||'')+'" aria-label="Mobile number for reminders" placeholder="Mobile (for texts)"><input type="color" data-c="'+i+'" value="'+esc(m.color)+'" aria-label="Colour"><button type="button" class="btn" data-r="'+i+'" aria-label="Remove">✕</button></div>').join('')};
+ const draw=()=>{$('ml').innerHTML=ms.map((m,i)=>'<div class="mrow"><button type="button" class="av" style="--c:'+esc(m.color)+'" data-ph="'+i+'" aria-label="Choose photo for '+esc(m.name||'person')+'">'+(okPic(m.photo)?'<img alt="" src="'+m.photo+'">':'+')+'</button><input type="text" data-i="'+i+'" value="'+esc(m.name)+'" aria-label="Name" placeholder="Name"><input type="tel" data-p="'+i+'" value="'+esc(m.phone||'')+'" aria-label="Mobile number for reminders" placeholder="Mobile (for texts)"><input type="color" data-c="'+i+'" value="'+esc(m.color)+'" aria-label="Text colour" title="Text color"><input type="color" data-o="'+i+'" value="'+esc(/^#[0-9a-f]{6}$/i.test(m.color2||'')?m.color2:'#dddddd')+'" aria-label="Outline colour" title="Outline color"><button type="button" class="btn" data-r="'+i+'" aria-label="Remove">✕</button></div>').join('')};
  open('<h2>Family</h2><p style="color:var(--mute);margin-top:-6px">Tap a circle to add a photo. Mobile numbers are used for chore reminder texts.</p><input type="file" id="mpic" accept="image/*" hidden><div id="ml"></div><button type="button" class="btn" id="madd">+ Add person</button><div class="acts"><button type="button" class="btn" id="mcan">Cancel</button><button type="button" class="btn pri" id="msave">Save</button></div>');
  draw();
  const pal=['#e04a2c','#22406b','#a9302c','#8e8a3c','#d9456b','#2f5944','#7a3d6e'];
- $('ml').oninput=e=>{const t=e.target;if(t.dataset.i)ms[t.dataset.i].name=t.value;if(t.dataset.p)ms[t.dataset.p].phone=t.value.trim();if(t.dataset.c)ms[t.dataset.c].color=t.value};
+ $('ml').oninput=e=>{const t=e.target;if(t.dataset.i)ms[t.dataset.i].name=t.value;if(t.dataset.p)ms[t.dataset.p].phone=t.value.trim();if(t.dataset.c)ms[t.dataset.c].color=t.value;if(t.dataset.o)ms[t.dataset.o].color2=t.value};
  let phI=-1;
  $('ml').onclick=e=>{const p=e.target.closest('[data-ph]');if(p){phI=+p.dataset.ph;$('mpic').click();return}const b=e.target.closest('[data-r]');if(b){ms.splice(+b.dataset.r,1);draw()}};
  $('mpic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||phI<0)return;const r=await photoEditor(f,ms[phI].color);if(r){ms[phI].photo=r;draw()}};
