@@ -826,7 +826,16 @@ $('pick').onchange=async e=>{
 };
 
 spHandleRedirect().finally(()=>{render();if(spTok())spLoadSDK()});
-tick();render();drawPhotos();weather();pull();setInterval(pull,60000);
+tick();render();drawPhotos();weather();pull();setInterval(pull,30000);
+/* every 30s: if a newer version of the board was published, reload, but never while music plays or a box is open */
+let myVer=null;
+async function verCheck(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();
+ let hsh=0;for(let i=0;i<t.length;i++)hsh=(hsh*31+t.charCodeAt(i))|0;
+ if(myVer===null){myVer=hsh;return}
+ const busy=scrim.classList.contains('open')||document.querySelector('.pe')||(spState&&!spState.paused)||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
+ if(hsh!==myVer&&!busy)location.replace(location.pathname+'?r='+Date.now());
+}catch(e){}}
+verCheck();setInterval(verCheck,30000);
 setInterval(tick,1000);
 setInterval(()=>{if(view==='cal'&&!scrim.classList.contains('open'))render()},60000);
 setInterval(weather,15*60000);
