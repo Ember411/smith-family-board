@@ -397,12 +397,13 @@ h2 .sc,h3 .sc{margin:0 .15em}
 @keyframes bead{0%,60%{transform:translateY(0)}100%{transform:translateY(.25em);opacity:0}}
 @media (prefers-reduced-motion:reduce){.top .temp,.top .temp *{animation:none!important}}
 .jh h3{font-size:clamp(24px,1.9vw,32px);line-height:1}.jh h3 .sc{font-size:.8em}
+.top .hey{max-width:22em;line-height:1.05;white-space:normal;text-wrap:balance}
 </style>
 </head>
 <body>
 <div class="app">
  <header class="top card">
-  <div><div class="hey" id="hey">hey Smith fam!</div><div class="dow" id="dow"></div><div class="date" id="date"></div></div>
+  <div><div class="hey" id="hey"></div><div class="dow" id="dow"></div><div class="date" id="date"></div></div>
   <div><div class="clock" id="clock"></div></div>
   <div class="wx" id="wx"><div class="wxs"><span>Weather</span><b>loading…</b></div></div>
  </header>
@@ -507,11 +508,13 @@ function save(keep){
 const mem=id=>S.members.find(m=>m.id===id);
 
 /* clock */
+const QUOTES=["Be still, and know that I am God.", "Choose you this day whom ye will serve.", "Love one another.", "Let your light so shine.", "Charity never faileth.", "Men are, that they might have joy.", "Be of good cheer.", "With God nothing shall be impossible.", "This is the day the Lord hath made.", "Trust in the Lord with all thine heart.", "A merry heart doeth good like a medicine.", "A soft answer turneth away wrath.", "Be kind, for everyone is fighting a hard battle.", "Kindness is never wasted.", "Little by little, one travels far.", "Well done is better than well said.", "Do the next right thing.", "Small and simple things bring great things to pass.", "Be the reason someone smiles today.", "Home is where your story begins.", "Work hard. Be kind. Have fun.", "Gratitude turns what we have into enough.", "Every day is a fresh start.", "You are braver than you think.", "Courage is fear that has said its prayers.", "Do small things with great love.", "Act well your part.", "Patience is bitter, but its fruit is sweet.", "The best way out is always through.", "Fall seven times, stand up eight.", "What we do today matters.", "Leave it better than you found it.", "Hard work beats talent when talent won't work.", "Be where your feet are.", "Family isn't everything. It's the only thing.", "A family that prays together stays together.", "Bloom where you are planted.", "Speak kindly. Listen closely.", "It always seems impossible until it's done.", "Be a light, not a judge.", "Faith over fear.", "Count your blessings.", "Make today count.", "Love is spoken here.", "Be the helper.", "Do your best, then let it rest.", "Every act of kindness counts.", "Today, choose joy.", "Lift where you stand.", "Courage, dear heart.", "Serve with a happy heart.", "Laugh often. Love much.", "Keep going. You're doing great.", "Be quick to listen and slow to anger.", "Where there is love, there is life.", "Hope is the anchor of the soul.", "Joy comes in the morning.", "Seek the good in everyone.", "Strong families are built one day at a time.", "Love. Serve. Repeat."];
+function quoteOf(n){const d=Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,0))/864e5);return QUOTES[(d+n.getFullYear()*7)%QUOTES.length]}
 function tick(){
  const n=new Date();
  $('dow').textContent=DAYS[n.getDay()].toUpperCase();
  const hr=n.getHours(),gr=['happy sunday','hello monday','hey there, tuesday','halfway there, wednesday','almost friday','happy friday','hello saturday'][n.getDay()];
- $('hey').textContent=(hr<12?'good morning':hr<17?gr:'good evening')+', smiths!';
+ {const q=quoteOf(n);if($('hey').dataset.q!==q){$('hey').dataset.q=q;$('hey').textContent=q}}
  $('date').textContent=MONTHS[n.getMonth()]+' '+n.getDate();
  let h=n.getHours()%12||12;
  $('clock').innerHTML=h+':'+pad(n.getMinutes())+'<small>'+(n.getHours()>=12?'PM':'AM')+'</small>';
