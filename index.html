@@ -368,6 +368,31 @@ h2 .sc,h3 .sc{margin:0 .15em}
 .pill{background:var(--o);border-color:var(--o);color:var(--c)}
 .pill.on{background:var(--c);border-color:var(--c);color:var(--o)}
 .pill .av{border-color:var(--o)}
+
+/* temperature numbers dressed for the weather */
+.top .temp{position:relative;display:inline-block;padding:0 2px}
+.top .temp .fx{position:absolute;left:0;right:0;pointer-events:none}
+.top .temp.t-freeze{color:#eaf8fb;background:linear-gradient(180deg,#ffffff 0%,#d8f1f6 45%,#8ed0da 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(190,235,245,.55))}
+.top .temp.t-cold{color:#cdeef4;text-shadow:0 -2px 0 rgba(255,255,255,.55)}
+.top .temp.t-warm{color:#f2c46a}
+.top .temp.t-hot{background:linear-gradient(180deg,#ffd36b 0%,#f29a3b 55%,#e2583a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 2.6s ease-in-out infinite}
+@keyframes shimmer{0%,100%{transform:skewX(0) translateY(0)}50%{transform:skewX(-1.5deg) translateY(-1px)}}
+.fx.ice{bottom:-.3em;height:.4em}
+.top .temp.t-freeze{margin:.12em 0 .22em}
+.fx.cap{top:-.16em;height:.26em}
+.fx.ice svg,.fx.cap svg{width:100%;height:100%;display:block;overflow:visible}
+.fx.ice .drip{animation:drip 3.8s ease-in infinite}
+@keyframes drip{0%,70%{opacity:0;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.fx.spark,.fx.sweat,.fx.beads{top:0;bottom:0}
+.fx.spark i{position:absolute;width:.16em;height:.16em;background:radial-gradient(circle,#fff 0 30%,transparent 70%);animation:twk 2.4s ease-in-out infinite}
+.fx.spark i::before,.fx.spark i::after{content:"";position:absolute;left:50%;top:-40%;width:1.5px;height:180%;background:#fff;transform:translateX(-50%)}
+.fx.spark i::after{transform:translateX(-50%) rotate(90deg)}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.fx.sweat i{position:absolute;width:.13em;height:.18em;background:linear-gradient(160deg,#ffffff,#8ed0da);border-radius:50% 50% 50% 50%/30% 30% 70% 70%;opacity:0;animation:sweat 2.8s ease-in infinite}
+@keyframes sweat{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(.3em)}100%{opacity:0;transform:translateY(.65em)}}
+.fx.beads i{position:absolute;width:.1em;height:.12em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 25%,rgba(142,208,218,.85) 45%,rgba(142,208,218,.2) 100%);animation:bead 4s ease-in infinite}
+@keyframes bead{0%,60%{transform:translateY(0)}100%{transform:translateY(.25em);opacity:0}}
+@media (prefers-reduced-motion:reduce){.top .temp,.top .temp *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -511,6 +536,21 @@ function wmo(c,day){const d=day!==0;
  if(c<=67||(c>=80&&c<=82))return['rain',c>=65||c===82?'Heavy rain':'Rain'];
  if(c<=77||c===85||c===86)return['snow',c>=75||c===86?'Heavy snow':'Snow'];
  return['storm','Thunderstorms']}
+
+function tempHTML(t,ic){
+ const cls=t<32?'t-freeze':t<50?'t-cold':t<80?'t-mild':t<90?'t-warm':'t-hot';let fx='';
+ const snowy=ic==='snow',wet=ic==='rain'||ic==='drizzle'||ic==='storm';
+ const dots=(k,a)=>'<span class="fx '+k+'">'+a.map(([x,y,d])=>'<i style="left:'+x+'%;top:'+y+'%;animation-delay:'+d+'s"></i>').join('')+'</span>';
+ if(snowy||t<32) fx+='<span class="fx cap"><svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 12 Q2 4 8 5 Q12 0 19 3 Q25 -1 31 4 Q37 1 43 4 Q50 0 56 3 Q63 -1 69 4 Q75 1 81 3 Q88 0 93 4 Q99 4 100 12Z" fill="#fff"/></svg></span>';
+ if(t<32){
+  const ics=[[6,9],[13,16],[21,7],[30,13],[38,10],[47,18],[55,8],[63,14],[72,9],[80,15],[89,8],[95,11]];
+  fx+='<span class="fx ice"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><defs><linearGradient id="icg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8ed0da" stop-opacity=".6"/></linearGradient></defs>'+ics.map(([x,h])=>'<path d="M'+(x-3)+' 0 L'+(x+3)+' 0 L'+x+' '+h+'Z" fill="url(#icg)"/>').join('')+'<ellipse class="drip" cx="47" cy="20" rx="1.4" ry="2.2" fill="#d8f1f6"/><ellipse class="drip" cx="80" cy="16" rx="1.2" ry="2" fill="#d8f1f6" style="animation-delay:1.9s"/></svg></span>';
+  fx+=dots('spark',[[12,18,0],[58,4,.8],[84,40,1.6],[34,52,1.1]]);
+ }
+ if(t>=80) fx+=dots('sweat',[[18,30,0],[52,18,.9],[78,36,1.7],[36,48,2.2]]);
+ if(wet) fx+=dots('beads',[[10,25,0],[28,60,1],[46,35,2],[64,62,.5],[82,30,1.5],[90,66,2.6]]);
+ return '<span class="temp '+cls+'">'+Math.round(t)+'°'+fx+'</span>';
+}
 const iconSVG=k=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+(ICON[k]||ICON.cloudy)+'</svg>';
 async function weather(){
  try{
@@ -518,7 +558,7 @@ async function weather(){
   const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
   const c=j.current,d=j.daily,[ic,lab]=wmo(c.weather_code,c.is_day);
   const ss=new Date(d.sunset[0]);
-  $('wx').innerHTML='<div class="wxs"><span>High / low</span><b>'+Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°</b><span>Wind</span><b>'+Math.round(c.wind_speed_10m)+' mph</b><span>UV</span><b>'+Math.round(d.uv_index_max[0])+'</b><span>Sunset</span><b>'+(ss.getHours()%12||12)+':'+pad(ss.getMinutes())+' PM</b></div><div><div class="now">'+iconSVG(ic)+'<span class="temp">'+Math.round(c.temperature_2m)+'°</span></div><div class="cond">'+lab+' · Orem</div><div class="wxsay">'+(c.temperature_2m<32?'bundle up, it’s freezing!':c.temperature_2m<50?'grab a jacket ✱':c.temperature_2m<75?'pretty perfect out there':'stay cool today!')+'</div></div>';
+  $('wx').innerHTML='<div class="wxs"><span>High / low</span><b>'+Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°</b><span>Wind</span><b>'+Math.round(c.wind_speed_10m)+' mph</b><span>UV</span><b>'+Math.round(d.uv_index_max[0])+'</b><span>Sunset</span><b>'+(ss.getHours()%12||12)+':'+pad(ss.getMinutes())+' PM</b></div><div><div class="now">'+iconSVG(ic)+tempHTML(c.temperature_2m,ic)+'</div><div class="cond">'+lab+' · Orem</div><div class="wxsay">'+(c.temperature_2m<32?'bundle up, it’s freezing!':c.temperature_2m<50?'grab a jacket ✱':c.temperature_2m<75?'pretty perfect out there':'stay cool today!')+'</div></div>';
  }catch(e){
   $('wx').innerHTML='<div class="wxs"><span>Weather</span><b>Orem, UT</b><span></span><span>Shows live on the wall display</span></div>';
  }
