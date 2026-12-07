@@ -466,7 +466,7 @@ async function pull(){
  try{const r=await fetch(API+(code?'?key='+encodeURIComponent(code):''));
   if(r.status===401){code='';try{localStorage.removeItem('smith-code')}catch(e){}return askCode('That code didn’t work. Try again.')}
   if(!r.ok)throw 0;const j=await r.json();
-  synced=Array.isArray(j.events)?j.events:[];lastSync=j.lastSync;
+  synced=Array.isArray(j.events)?j.events:[];lastSync=j.lastSync;setPhotos(j.photos);if(Array.isArray(j.photos))migrateLocal();
   if(j.state&&j.state.members&&!saving&&!dirty&&j.stateAt!==stateAt){S=j.state;stateAt=j.stateAt;try{localStorage.setItem('smith-board',JSON.stringify(S))}catch(e){}}
   else if((!j.state||dirty)&&!saving)save(true);
   try{localStorage.setItem('smith-synced',JSON.stringify({events:synced,lastSync,stateAt}))}catch(e){}
@@ -954,17 +954,22 @@ $('ytgo').onclick=async()=>{$('ytgo').hidden=true;try{await sp.activateElement()
 setInterval(sundayTick,30000);setTimeout(sundayTick,4000);
 $('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 
-/* photos: kept on this device */
-let photos=[],pi=0;
-try{photos=JSON.parse(localStorage.getItem('smith-photos'))||[]}catch(e){}
+/* photos: shared through Supabase so every screen shows the same slideshow */
+let photos=[],photoNames=[],pi=0,photoKey='';
+let oldLocal=[];try{oldLocal=JSON.parse(localStorage.getItem('smith-photos'))||[]}catch(e){}
+function setPhotos(list){if(!Array.isArray(list))return;const k=list.map(p=>p.name).join(',');if(k===photoKey)return;photoKey=k;
+ photos=list.map(p=>p.url);photoNames=list.map(p=>p.name);if(pi>=photos.length)pi=0;drawPhotos()}
+async function upPhoto(blob){const r=await fetch(API+'?action=photo',{method:'POST',headers:{'content-type':'image/jpeg'},body:blob});if(!r.ok)throw 0;const j=await r.json();setPhotos(j.photos)}
+async function migrateLocal(){if(!oldLocal.length)return;try{for(const d of oldLocal){if(!d.startsWith('data:image/jpeg'))continue;await upPhoto(await (await fetch(d)).blob())}
+ localStorage.removeItem('smith-photos');oldLocal=[]}catch(e){}}
 const SCENE='<svg viewBox="0 0 200 140" aria-hidden="true"><rect x="10" y="10" width="180" height="120" rx="14" fill="#ffffff" opacity=".35"/><circle cx="148" cy="42" r="14" fill="#cdd34f"/><path d="M10 118 70 60l40 40 22-20 58 50v6a14 14 0 0 1-14 14H24a14 14 0 0 1-14-14z" fill="#2b3d7c" opacity=".85"/><path d="M10 124 52 92l36 38H24a14 14 0 0 1-14-6z" fill="#c8232c" opacity=".9"/><text x="28" y="40" font-family="Caveat,cursive" font-size="20" fill="#c8232c">✱</text></svg>';
 function drawPhotos(){
  const p=$('pin');
  if(!photos.length){p.innerHTML='<div class="ph"><div>'+SCENE+'<b class="phh">FAMILY <i class="sc">photos</i></b><br>Pick a few favorites and they’ll rotate here.<br><br><button class="lnk" id="padd">add a photo →</button></div></div>';return}
- p.innerHTML=photos.map((s,i)=>'<img alt="" src="'+(s.startsWith('data:image/')?s:'')+'"'+(i===pi?' class="show"':'')+'>').join('')+'<div class="pbtns"><button class="btn" id="padd">Add</button><button class="btn" id="pclr">Clear</button></div>';
+ p.innerHTML=photos.map((s,i)=>'<img alt="" src="'+(/^https:\/\/wtdxngoysurbjvryzaov\.supabase\.co\//.test(s)?esc(s):'')+'"'+(i===pi?' class="show"':'')+'>').join('')+'<div class="pbtns"><button class="btn" id="padd">Add</button><button class="btn" id="pclr">Remove this one</button></div>';
 }
 function nextPhoto(){if(photos.length<2)return;const im=$('pin').querySelectorAll('img');im[pi]?.classList.remove('show');pi=(pi+1)%photos.length;im[pi]?.classList.add('show')}
-$('photo').addEventListener('click',e=>{if(e.target.id==='padd')$('pick').click();if(e.target.id==='pclr'){photos=[];pi=0;try{localStorage.removeItem('smith-photos')}catch(x){}drawPhotos()}});
+$('photo').addEventListener('click',e=>{if(e.target.id==='padd')$('pick').click();if(e.target.id==='pclr'&&photoNames[pi]){fetch(API+'?action=photodel&name='+encodeURIComponent(photoNames[pi]),{method:'POST'}).then(r=>r.ok?r.json():null).then(j=>{if(j)setPhotos(j.photos)}).catch(()=>{})}});
 $('pick').onchange=async e=>{
  for(const f of e.target.files){
   const url=URL.createObjectURL(f),img=new Image();
@@ -972,10 +977,10 @@ $('pick').onchange=async e=>{
   if(!img.width)continue;
   const sc=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  photos.push(c.toDataURL('image/jpeg',.72));URL.revokeObjectURL(url);
+  URL.revokeObjectURL(url);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(blob)try{await upPhoto(blob)}catch(x){}
  }
- while(photos.length){try{localStorage.setItem('smith-photos',JSON.stringify(photos));break}catch(x){photos.shift()}}
- e.target.value='';drawPhotos();
+ e.target.value='';
 };
 
 spHandleRedirect().finally(()=>{render();if(spTok())spLoadSDK()});

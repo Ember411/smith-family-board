@@ -53,6 +53,12 @@ function jobAssignee(s: State, id: string) {
   return { job, m };
 }
 
+async function listPhotos() {
+  const { data } = await sb.storage.from("photos").list("", { limit: 200, sortBy: { column: "name", order: "asc" } });
+  const base = Deno.env.get("SUPABASE_URL") + "/storage/v1/object/public/photos/";
+  return (data ?? []).filter((f) => f.name.endsWith(".jpg")).map((f) => ({ name: f.name, url: base + f.name }));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const url = new URL(req.url);
@@ -69,6 +75,24 @@ Deno.serve(async (req) => {
     const { error } = await sb.from("board_state").upsert({ id: "home", data, updated_at: at });
     if (error) return json({ error: error.message }, 500);
     return json({ ok: true, stateAt: at });
+  }
+
+  // Shared slideshow photos (Supabase Storage bucket "photos")
+  if (req.method === "POST" && action === "photo") {
+    const buf = new Uint8Array(await req.arrayBuffer());
+    if (!buf.length || buf.length > 3000000) return json({ error: "bad size" }, 413);
+    if (buf[0] !== 0xff || buf[1] !== 0xd8) return json({ error: "jpeg only" }, 400);
+    const name = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.jpg`;
+    const { error } = await sb.storage.from("photos").upload(name, buf, { contentType: "image/jpeg" });
+    if (error) return json({ error: error.message }, 500);
+    return json({ ok: true, photos: await listPhotos() });
+  }
+  if (req.method === "POST" && action === "photodel") {
+    const name = (url.searchParams.get("name") || "").trim();
+    if (!/^[\w.-]+\.jpg$/.test(name)) return json({ error: "bad name" }, 400);
+    const { error } = await sb.storage.from("photos").remove([name]);
+    if (error) return json({ error: error.message }, 500);
+    return json({ ok: true, photos: await listPhotos() });
   }
 
   // iPhone Shortcut pushes calendar events (still needs the sync key)
@@ -111,13 +135,14 @@ Deno.serve(async (req) => {
 
   if (req.method === "GET") {
     const from = new Date(Date.now() - 45 * 864e5).toISOString();
-    const [ev, log, st] = await Promise.all([
+    const [ev, log, st, ph] = await Promise.all([
       sb.from("cal_events").select("calendar,title,starts_at,ends_at,all_day").gte("starts_at", from).order("starts_at").limit(1000),
       sb.from("sync_log").select("at").order("id", { ascending: false }).limit(1),
       sb.from("board_state").select("data,updated_at").eq("id", "home").maybeSingle(),
+      listPhotos(),
     ]);
     if (ev.error) return json({ error: ev.error.message }, 500);
-    return json({ events: ev.data, lastSync: log.data?.[0]?.at ?? null, state: st.data?.data ?? null, stateAt: st.data?.updated_at ?? null });
+    return json({ events: ev.data, lastSync: log.data?.[0]?.at ?? null, state: st.data?.data ?? null, stateAt: st.data?.updated_at ?? null, photos: ph });
   }
   return json({ error: "method" }, 405);
 });
