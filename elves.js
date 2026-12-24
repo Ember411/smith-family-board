@@ -16,6 +16,7 @@ const tone=(f,t0,dur,type,vol,f2)=>{const c=audio();if(!c)return;const o=c.creat
 const noise=(dur,freq,vol,type)=>{const c=audio();if(!c)return;const n=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;s.buffer=n;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(master);s.start(t)};
 const whoosh=()=>noise(.3,1400,.22,'bandpass'),spray=()=>noise(.12,3400,.12,'highpass'),splat=()=>{noise(.2,600,.5,'lowpass');tone(150,0,.16,'sine',.3,60)},bells=()=>{tone(2700,0,.09,'sine',.09);tone(3300,.05,.08,'sine',.06)},clk=()=>noise(.025,2500,.18,'highpass'),pop=()=>tone(560,0,.12,'sine',.22,1150);
 const chatter=n=>{const base=n==='a'?860:540;for(let i=0;i<6;i++)tone(base*(.85+Math.random()*.3),i*.1,.08,'triangle',.14,base*(.9+Math.random()*.25))};
+window.elfChatter=chatter;
 const css=document.createElement('style');css.textContent=`
 @font-face{font-family:ElfPaint;src:url(elves/paint.woff2) format('woff2')}
 .e-graf{white-space:nowrap;line-height:.98;text-align:center;font-family:ElfPaint,Caveat,cursive;transform:rotate(-4deg)}
@@ -298,18 +299,20 @@ function later(first){clearTimeout(timer);if(still)return;timer=setTimeout(()=>{
  const i=bag.findIndex(avail);if(i<0){bag=[];return later()}play(bag.splice(i,1)[0])},first?15000:R(...PRANK_EVERY)*1000)}
 
 /* ---------- on and off ---------- */
-const season=()=>new Date().getMonth()===11,on=()=>season()&&B.S.elves!==false;
+const season=()=>new Date().getMonth()===11,diner=()=>!!(window.Diner&&Diner.on()),on=()=>season()&&B.S.elves!==false&&!diner(); /* during burger night they sit in the booth instead (diner.js) */
 function sync(){const want=on();if(want===!layer.hidden)return;
  if(want){layer.hidden=false;size();const f=floor();a.set(-a.w,f);b.set(vw()+b.w,f);
   if(still){a.set(vw()*.1,f);b.set(vw()*.9,f)}
   else{(async()=>{try{await Promise.all([a.walk(vw()*.16),b.walk(vw()*.62)]);a.cls('wave');await a.talk('We’re baaack!',2600);a.cls('wave',false);wander()}catch(e){}})();later(true)}}
  else{clearTimeout(timer);stop();layer.hidden=true}}
 setInterval(sync,2000);sync();
-window.elfSeason=season;B.render();
+window.elfSeason=()=>season()||diner();B.render();
 
 function menu(){const o=on();
- B.open('<h2>The elves</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick some mischief, or leave them alone and they’ll find their own every few minutes. Tap the board to put things back.':'They’re napping at the North Pole.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(PR).filter(([,p])=>!p.once).map(([k,p])=>'<button type="button" class="btn" data-prank="'+k+'">'+p.name+'</button>').join('')+'</div>':'')+'<div class="acts"><button type="button" class="btn del" id="eoff">'+(o?'Send them home':'Bring them back')+'</button>'+(B.musicOn()?'<button type="button" class="btn" id="emus">Stop the music</button>':'')+'<button type="button" class="btn" id="esnd">'+(sndOn?'Mute elf sounds':'Turn elf sounds on')+'</button><button type="button" class="btn" id="ecl">Close</button></div>');
- $('ecl').onclick=B.close;if($('emus'))$('emus').onclick=()=>{B.close();B.stopMusic()};$('esnd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('elf-sound',sndOn?'1':'0')}catch(e){}B.close()};$('eoff').onclick=()=>{B.S.elves=!o;B.save();B.close();sync()};
+ if(diner()){B.open('<h2>Burger night</h2><p style="color:var(--mute);margin-top:-6px">The elves will keep eating until you send them back to work.</p><div class="acts"><button type="button" class="btn" id="ecl">Close</button><button type="button" class="btn" id="esnd">'+(sndOn?'Mute elf sounds':'Turn elf sounds on')+'</button><button type="button" class="btn pri" id="dnoff">Back to the normal board</button></div>');
+  $('ecl').onclick=B.close;$('esnd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('elf-sound',sndOn?'1':'0')}catch(e){}B.close()};$('dnoff').onclick=()=>{B.close();Diner.set(false);sync()};return}
+ B.open('<h2>The elves</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick some mischief, or leave them alone and they’ll find their own every few minutes. Tap the board to put things back.':'They’re napping at the North Pole.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(PR).filter(([,p])=>!p.once).map(([k,p])=>'<button type="button" class="btn" data-prank="'+k+'">'+p.name+'</button>').join('')+'</div>':'')+'<div class="acts"><button type="button" class="btn del" id="eoff">'+(o?'Send them home':'Bring them back')+'</button>'+(window.Diner?'<button type="button" class="btn" id="dnon">🍔 Burger night</button>':'')+(B.musicOn()?'<button type="button" class="btn" id="emus">Stop the music</button>':'')+'<button type="button" class="btn" id="esnd">'+(sndOn?'Mute elf sounds':'Turn elf sounds on')+'</button><button type="button" class="btn" id="ecl">Close</button></div>');
+ $('ecl').onclick=B.close;if($('dnon'))$('dnon').onclick=()=>{B.close();Diner.set(true);sync()};if($('emus'))$('emus').onclick=()=>{B.close();B.stopMusic()};$('esnd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('elf-sound',sndOn?'1':'0')}catch(e){}B.close()};$('eoff').onclick=()=>{B.S.elves=!o;B.save();B.close();sync()};
  $('modal').querySelectorAll('[data-prank]').forEach(x=>x.onclick=()=>{B.close();play(x.dataset.prank,true)})}
 document.addEventListener('click',e=>{
  if(e.target.closest('#elfbtn'))return menu();
