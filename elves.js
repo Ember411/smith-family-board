@@ -9,6 +9,12 @@ const PRANK_EVERY=[150,240]; /* seconds between surprise pranks */
 const STAY=120,STAY_SHORT=60; /* seconds a finished prank stays up; the short one is for the clock and the upside-down calendar */
 
 const css=document.createElement('style');css.textContent=`
+@font-face{font-family:ElfPaint;src:url(elves/paint.woff2) format('woff2')}
+.e-graf{white-space:nowrap;line-height:.98;text-align:center;font-family:ElfPaint,Caveat,cursive;transform:rotate(-4deg)}
+.e-graf span{display:inline-block;opacity:0;-webkit-text-stroke:.035em #14162b;paint-order:stroke fill;text-shadow:0 0 .1em currentColor,.05em .06em 0 rgba(20,22,43,.85)}
+.e-graf span.on{opacity:1;animation:e-spray .3s ease-out}
+@keyframes e-spray{0%{opacity:0;filter:blur(14px);transform:scale(1.25)}100%{opacity:1;filter:none;transform:none}}
+.e-drip{position:absolute;border-radius:0 0 9px 9px;transform-origin:50% 0}
 #elves{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:9;contain:layout paint}
 #elves[hidden]{display:none}
 .elf{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 5px 5px rgba(20,20,40,.32))}
@@ -206,6 +212,23 @@ const PR={
   P.tick='BREAKING ELF NEWS ★ COOKIE JAR FOUND EMPTY ★ NO SUSPECTS ★ REINDEER SEEN ON ROOF ★ '+NAMES[1].toUpperCase()+' IS ON THE NICE LIST… BARELY ★ SEND MARSHMALLOWS';elfPaint();
   b.say('Breaking news!');await wait(2600);b.hush();b.prop('');await b.fly(vw()*.7,floor(),1100);b.cls('fly',false);a.cls('giggle');await wait(2000);a.calm();await linger(STAY)}},
 
+ /* a one-time special: never in the menu or the random rotation */
+ graf:{name:'Graffiti',once:1,at:'board',async go(){
+  try{await Promise.race([document.fonts.load('40px ElfPaint'),wait(3000)])}catch(e){if(e===STOP)throw e}
+  const r=rect($('board')),h=Math.min(r.h,vh()-(r.y-sy())),lines=phone()?['BRIGHTON','IS A','POOP','HEAD']:['BRIGHTON IS A','POOP HEAD'],COL=['#ff2e88','#19b5fe','#ffd400','#3ddc55','#ff7a1a'];
+  const box=add(lines.map(l=>'<div>'+[...l].map(c=>c===' '?'&nbsp;':'<span>'+c+'</span>').join('')+'</div>').join(''));box.classList.add('e-graf');
+  box.style.fontSize='100px';const fs=100*Math.min(r.w*.94/box.offsetWidth,h*.8/box.offsetHeight);box.style.fontSize=fs+'px';
+  box.style.left=r.x+(r.w-box.offsetWidth)/2+'px';box.style.top=r.y+(h-box.offsetHeight)/2+'px';
+  const ls=[...box.querySelectorAll('span')];ls.forEach((e,i)=>e.style.color=COL[i%COL.length]);
+  a.say('Is Brighton watching?');b.cls('giggle');await wait(2600);a.hush();b.cls('giggle',false);b.say('Perfect. Keep a lookout!');await wait(2000);b.hush();
+  a.prop('🎨',.24);let i=0;
+  for(const e of ls){const q=rect(e),x0=a.x,y0=a.y;a.cls('fly steady');a.dir(-1);a.reach(q.x+q.w*.6,q.y+q.h*.5);const x1=a.x,y1=a.y;
+   await run(i?230:1200,t=>a.set(x0+(x1-x0)*ease(t),y0+(y1-y0)*ease(t)));e.classList.add('on');
+   if(i%2===0){const w=Math.max(4,fs*.045),d=add('',{left:q.x+q.w*R(.35,.6)+'px',top:q.y+q.h*.78+'px',width:w+'px',height:fs*R(.25,.6)+'px',background:COL[i%COL.length]});d.className='e-drip';d.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:3500,easing:'ease-out'})}
+   i++;await wait(230)}
+  a.cls('steady',false);a.prop('');await a.fly(vw()*.3,floor(),1300);a.cls('fly',false);a.cls('giggle');b.cls('giggle');b.say('Hi, Brighton!');await wait(4000);b.hush();a.say('It wasn’t us!');await wait(3000);a.calm();b.calm();
+  await linger(STAY);await a.talk('Quick, scrub it off!',2000);await run(1200,t=>{fx.style.opacity=1-t}).finally(()=>{fx.style.opacity=''})}},
+
  dance:{name:'🪩 Dance party',async go(){
   const y=floor();await Promise.all([a.go(vw()*.42,y),b.go(vw()*.58,y)]);const d=add('',{});d.className='e-disco';a.say('Dance break!');a.cls('dance');b.cls('dance');await wait(1500);a.hush();
   for(let i=0;i<66;i++){const e=i%2?a:b;e.dir(i%4<2?1:-1);const m=add(pick(['🎵','🎶','❄️','⭐','🍬']),{left:R(vw()*.1,vw()*.9)+'px',top:y-20+'px',fontSize:R(26,56)+'px'});m.animate([{transform:'none',opacity:1},{transform:'translate('+R(-80,80)+'px,-'+vh()*.8+'px) rotate('+R(-180,180)+'deg)',opacity:0}],{duration:3200,fill:'forwards'}).onfinish=()=>m.remove();
@@ -253,7 +276,7 @@ async function stroll(){
 }
 let bag=[],timer=0;
 function later(first){clearTimeout(timer);if(still)return;timer=setTimeout(()=>{if(layer.hidden)return;if(busy()||playing)return later(true);
- if(!bag.length)bag=Object.keys(PR).sort(()=>Math.random()-.5);
+ if(!bag.length)bag=Object.keys(PR).filter(k=>!PR[k].once).sort(()=>Math.random()-.5);
  const i=bag.findIndex(avail);if(i<0){bag=[];return later()}play(bag.splice(i,1)[0])},first?15000:R(...PRANK_EVERY)*1000)}
 
 /* ---------- on and off ---------- */
@@ -267,7 +290,7 @@ setInterval(sync,2000);sync();
 window.elfSeason=season;B.render();
 
 function menu(){const o=on();
- B.open('<h2>The elves</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick some mischief, or leave them alone and they’ll find their own every few minutes. Tap the board to put things back.':'They’re napping at the North Pole.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(PR).map(([k,p])=>'<button type="button" class="btn" data-prank="'+k+'">'+p.name+'</button>').join('')+'</div>':'')+'<div class="acts"><button type="button" class="btn del" id="eoff">'+(o?'Send them home':'Bring them back')+'</button><button type="button" class="btn" id="ecl">Close</button></div>');
+ B.open('<h2>The elves</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick some mischief, or leave them alone and they’ll find their own every few minutes. Tap the board to put things back.':'They’re napping at the North Pole.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(PR).filter(([,p])=>!p.once).map(([k,p])=>'<button type="button" class="btn" data-prank="'+k+'">'+p.name+'</button>').join('')+'</div>':'')+'<div class="acts"><button type="button" class="btn del" id="eoff">'+(o?'Send them home':'Bring them back')+'</button><button type="button" class="btn" id="ecl">Close</button></div>');
  $('ecl').onclick=B.close;$('eoff').onclick=()=>{B.S.elves=!o;B.save();B.close();sync()};
  $('modal').querySelectorAll('[data-prank]').forEach(x=>x.onclick=()=>{B.close();play(x.dataset.prank,true)})}
 document.addEventListener('click',e=>{
@@ -276,4 +299,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(playing&&!e.target.closest('#scrim')&&!['Shift','Control','Alt','Meta'].includes(e.key)){stop();later();wander()}});
 addEventListener('resize',()=>{if(layer.hidden)return;const was=playing;if(!phone()){stop();size();const f=floor();a.set(Math.min(a.x,vw()-a.w),f);b.set(Math.min(b.x,vw()-b.w),f);if(was)later();wander()}});
 window.elfPlay=play;
+/* play the graffiti once per screen, only until this moment */
+const ONCE=Date.parse('2026-12-24T08:00:00-07:00');
+if(!still&&Date.now()<ONCE){let seen;try{seen=localStorage.getItem('elf-graf')}catch(e){}
+ if(!seen){const go=()=>{if(Date.now()>ONCE)return;if(layer.hidden||busy()||playing)return setTimeout(go,2000);try{localStorage.setItem('elf-graf','1')}catch(e){}play('graf',true)};setTimeout(go,6000)}}
 })();
