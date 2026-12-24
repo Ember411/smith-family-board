@@ -792,7 +792,9 @@ const SEED=[
  {id:'sunday',name:'Sunday Sounds',a:'#7a3d6e',b:'#8e8a3c',t:[['Nearer, My God, to Thee','The Tabernacle Choir at Temple Square'],['Come, Thou Fount of Every Blessing','The Tabernacle Choir at Temple Square'],['I Am a Child of God','The Tabernacle Choir at Temple Square'],['Amazing Grace','The Tabernacle Choir at Temple Square'],['Be Still, My Soul','The Tabernacle Choir at Temple Square'],['Abide with Me','The Tabernacle Choir at Temple Square'],['Called to Serve','The Tabernacle Choir at Temple Square'],['You Say','Lauren Daigle'],['Oceans (Where Feet May Fail)','Hillsong UNITED'],['What A Beautiful Name','Hillsong Worship'],['Good Good Father','Chris Tomlin'],['This Is Amazing Grace','Phil Wickham'],['Graves Into Gardens','Elevation Worship'],['Reckless Love','Cory Asbury'],['Goodness of God','Bethel Music'],['10,000 Reasons (Bless the Lord)','Matt Redman'],['I Can Only Imagine','MercyMe'],['Way Maker','Leeland']]}];
 const CUSTOM_COL=[['#2b3d7c','#2c64b5'],['#c8232c','#e04a2c'],['#2f5944','#8e8a3c'],['#7a3d6e','#a84d8e']];
 let sp=null,spDevice=null,spState=null,curList=null,shuffleOn=true,spVol=70,spMine=[],spBusy='',spErr='';
-const spCfg=()=>{S.spotify=S.spotify||{};return S.spotify};
+/* The Client ID is public by design (PKCE sign-in, no Client Secret anywhere) */
+const SP_CLIENT='959dfe6e1ec3411fb5baede82640461f';
+const spCfg=()=>{S.spotify=S.spotify||{};S.spotify.clientId=SP_CLIENT;return S.spotify};
 const spTok=()=>{try{return JSON.parse(lsGet('smith-sp-token')||'null')}catch(e){return null}};
 function allLists(){const c=spCfg(),ids=c.lists||{};
  return SEED.map(x=>({id:x.id,name:x.name,a:x.a,b:x.b,pl:ids[x.id]||null,seed:true}))
@@ -818,11 +820,16 @@ function spLoadSDK(){if(sp||!spTok())return;if(window.Spotify){spInit();return}i
 function spInit(){if(sp)return;sp=new Spotify.Player({name:'Smith Family Board',volume:spVol/100,getOAuthToken:cb=>{spAccess().then(t=>t&&cb(t))}});
  sp.addListener('ready',({device_id})=>{spDevice=device_id;if(view==='music')render()});
  sp.addListener('not_ready',()=>{spDevice=null});
- sp.addListener('player_state_changed',st=>{spState=st;drawNP()});
+ sp.addListener('player_state_changed',st=>{spState=st;drawNP();spSkipExplicit(st)});
  sp.addListener('authentication_error',()=>{lsSet('smith-sp-token',null);spErr='Spotify sign-in expired. Tap Connect Spotify.';if(view==='music')render()});
  sp.addListener('account_error',()=>{spErr='This Spotify account can’t play here. Spotify Premium is required.';if(view==='music')render()});
  sp.addListener('initialization_error',()=>{spDevice=null;if(view==='music')render()});
  sp.connect()}
+/* skip explicit songs from any playlist played through this screen */
+let spChecked=null;
+async function spSkipExplicit(st){const tr=st&&st.track_window&&st.track_window.current_track;if(!tr||!tr.id||tr.id===spChecked)return;spChecked=tr.id;
+ try{const t=await spApi('/tracks/'+tr.id),now=spState&&spState.track_window&&spState.track_window.current_track;
+  if(t&&t.explicit&&now&&now.id===tr.id)await sp.nextTrack()}catch(e){spChecked=null}}
 function drawNP(){const st=spState,tr=st&&st.track_window&&st.track_window.current_track;
  const playing=st&&!st.paused;const t=$('npT');if(t)t.textContent=tr?tr.name+' · '+tr.artists.map(a=>a.name).join(', '):(curList?'Starting…':'Pick a playlist');
  const pb=$('npPlay');if(pb)pb.textContent=playing?'❚❚':'▶';
@@ -863,8 +870,7 @@ function stopMusic(){try{sp&&sp.pause()}catch(e){}$('ytdock').hidden=true;$('ytg
 function parseSP(u){const m=String(u||'').match(/playlist[\/:]([A-Za-z0-9]{22})/);return m?m[1]:null}
 function musicView(){
  const c=spCfg(),signed=!!spTok(),ls=allLists();
- if(!c.clientId)return '<div class="view"><h2><i class="sc">play some</i> music</h2><p>Connect your Spotify Premium account to play music on the board.</p><ol class="steps"><li>Go to <b>developer.spotify.com/dashboard</b>, sign in with your Spotify account and tap <b>Create app</b>.</li><li>Name it “Smith Family Board”. For <b>Redirect URI</b> enter <code>'+esc(SP_REDIRECT)+'</code>. Check <b>Web API</b> and <b>Web Playback SDK</b>, then Save.</li><li>Open the app’s Settings, copy the <b>Client ID</b> and paste it here.</li></ol><form class="row" id="spcf"><input type="text" id="spcid" placeholder="Spotify Client ID" autocomplete="off" required><button class="btn pri">Save</button></form></div>';
- if(!signed)return '<div class="view"><h2><i class="sc">play some</i> music</h2><p>Sign in to Spotify on this screen. Each TV or phone signs in once.</p>'+(spErr?'<p class="hint" style="color:var(--warn)">'+esc(spErr)+'</p>':'')+'<div class="row"><button class="btn pri" id="splogin">Connect Spotify</button><button class="btn" id="spreset">Change Client ID</button></div></div>';
+ if(!signed)return '<div class="view"><h2><i class="sc">play some</i> music</h2><p>Sign in to Spotify on this screen. Each TV or phone signs in once.</p>'+(spErr?'<p class="hint" style="color:var(--warn)">'+esc(spErr)+'</p>':'')+'<div class="row"><button class="btn pri" id="splogin">Connect Spotify</button></div></div>';
  const st=spState,tr=st&&st.track_window&&st.track_window.current_track;
  return '<div class="view"><h2><i class="sc">play some</i> music</h2>'+
  '<div class="np"><span class="t" id="npT">'+esc(tr?tr.name+' · '+tr.artists.map(a=>a.name).join(', '):(curList?'Starting…':'Pick a playlist'))+'</span>'+
@@ -873,14 +879,13 @@ function musicView(){
  (spErr?'<p class="hint" style="color:var(--warn);margin:-6px 0 12px">'+esc(spErr)+'</p>':'')+
  '<div class="lists">'+ls.map(l=>'<button class="pl'+(curList===l.id?' on':'')+'" style="--a:'+l.a+';--b:'+l.b+'" data-pl="'+esc(l.id)+'"><b>'+esc(l.name)+'</b><small>'+(l.seed?(l.pl?'Clean playlist':'Tap to build'):'Your playlist')+'</small>'+(l.seed?'':'<span class="del" role="button" data-pldel="'+esc(l.id)+'" aria-label="Remove playlist">✕</span>')+'</button>').join('')+'</div>'+
  '<h3 class="sub">Add a Spotify playlist</h3><form class="row" id="addm" style="margin-top:0"><select id="amMine"><option value="">Pick one of your playlists…</option>'+spMine.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select><input type="text" id="amUrl" placeholder="…or paste a Spotify playlist link"><button class="btn pri">Add</button></form>'+
- '<p class="hint" id="amHint">'+esc(spBusy||(spDevice?'Music plays through this screen.':'This screen is a remote. Music plays on the board on the TV.'))+' The built-in playlists skip songs Spotify marks explicit.</p>'+
+ '<p class="hint" id="amHint">'+esc(spBusy||(spDevice?'Music plays through this screen.':'This screen is a remote. Music plays on the board on the TV.'))+' Songs Spotify marks explicit are skipped.</p>'+
  '<h3 class="sub" style="margin-top:20px">Sunday Sounds schedule</h3><label class="ch" style="font-size:16px"><input type="checkbox" id="sunAuto"'+(sunAuto?' checked':'')+'> Play Sunday Sounds on this screen every Sunday, 8 AM to 7 PM</label>'+
  '<p class="hint">Turn this on just on the TV. Tapping Close on Sunday stops it for the rest of the day.</p>'+
  '<div class="row"><button class="btn" id="splogout">Sign out of Spotify on this screen</button></div></div>';
 }
 function wireMusic(){
- const f=$('spcf');if(f){f.onsubmit=e=>{e.preventDefault();spCfg().clientId=$('spcid').value.trim();lsSet('smith-sp-cid',spCfg().clientId);save();render()};return}
- const li=$('splogin');if(li){li.onclick=()=>{lsSet('smith-sp-cid',spCfg().clientId);spLogin()};$('spreset').onclick=()=>{delete spCfg().clientId;save();render()};return}
+ const li=$('splogin');if(li){li.onclick=()=>{lsSet('smith-sp-cid',spCfg().clientId);spLogin()};return}
  spLoadSDK();
  if(!spMine.length)spApi('/me/playlists?limit=50').then(r=>{spMine=(r&&r.items||[]).filter(Boolean).map(p=>({id:p.id,name:p.name}));if(view==='music'&&!$('amMine').value&&!$('amUrl').value)render()}).catch(()=>{});
  const ls=allLists();
