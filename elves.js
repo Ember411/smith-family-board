@@ -74,7 +74,7 @@ class Elf{
   this.el=document.createElement('div');this.el.className='elf '+n;
   this.el.innerHTML='<div class="fl"><div class="bob"><i class="rope"></i>'+i('legl')+' class="ll">'+i('legr')+' class="lr">'+(n==='b'?arm:'')+i('body')+'>'+(n==='a'?arm:'')+'</div></div><div class="say"></div>';
   layer.appendChild(this.el);this.fl=this.el.querySelector('.fl');this.sayEl=this.el.querySelector('.say');this.propEl=this.el.querySelector('.prop')}
- size(){this.h=Math.max(104,Math.min(300,vh()*(phone()?.17:.2)));this.w=this.h*this.ar;this.el.style.width=this.w+'px';this.el.style.height=this.h+'px';this.set(this.x,this.y)}
+ size(){this.h=Math.max(150,Math.min(520,vh()*(phone()?.24:.32)));this.w=this.h*this.ar;this.el.style.width=this.w+'px';this.el.style.height=this.h+'px';this.set(this.x,this.y)}
  set(x,y){this.x=x;this.y=y;this.el.style.transform='translate('+(x-this.w/2).toFixed(1)+'px,'+(y-this.h).toFixed(1)+'px)'}
  dir(d){this.flip=this.n==='a'?d>0:d<0;this.fl.style.transform=this.flip?'scaleX(-1)':''}
  cls(c,on=true){c.split(' ').forEach(k=>this.el.classList.toggle(k,on));return this}
