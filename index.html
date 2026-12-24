@@ -784,6 +784,7 @@ function wireMsg(){
 const SP_REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
 const SP_SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-modify-private';
 const SEED=[
+ {id:'xmas',name:'Christmas Cheer',a:'#b3262e',b:'#2f7a4a',t:[['Jingle Bell Rock','Bobby Helms'],['Rockin’ Around the Christmas Tree','Brenda Lee'],['Feliz Navidad','José Feliciano'],['Let It Snow! Let It Snow! Let It Snow!','Dean Martin'],['It’s the Most Wonderful Time of the Year','Andy Williams'],['Frosty the Snowman','Gene Autry'],['Here Comes Santa Claus','Gene Autry'],['Holly Jolly Christmas','Burl Ives'],['Sleigh Ride','Leroy Anderson'],['Santa Claus Is Comin’ to Town','Bruce Springsteen'],['Rudolph the Red-Nosed Reindeer','Gene Autry'],['Winter Wonderland','Perry Como']]},
  {id:'country',name:'Country',a:'#a9302c',b:'#d9a43a',t:[['Tennessee Whiskey','Chris Stapleton'],['Jesus, Take the Wheel','Carrie Underwood'],['Humble and Kind','Tim McGraw'],['Die a Happy Man','Thomas Rhett'],['When It Rains It Pours','Luke Combs'],['Beautiful Crazy','Luke Combs'],['Chicken Fried','Zac Brown Band'],['Wagon Wheel','Darius Rucker'],['Speechless','Dan + Shay'],['Bless the Broken Road','Rascal Flatts'],['Then','Brad Paisley'],['Heaven','Kane Brown']]},
  {id:'grunge',name:'90s Alternative & Grunge',a:'#2f5944',b:'#22406b',t:[['Smells Like Teen Spirit','Nirvana'],['Come As You Are','Nirvana'],['Black Hole Sun','Soundgarden'],['Interstate Love Song','Stone Temple Pilots'],['Plush','Stone Temple Pilots'],['Even Flow','Pearl Jam'],['Everlong','Foo Fighters'],['Learn to Fly','Foo Fighters'],['1979','The Smashing Pumpkins'],['Today','The Smashing Pumpkins'],['Buddy Holly','Weezer'],['Say It Ain\'t So','Weezer'],['Wonderwall','Oasis'],['Losing My Religion','R.E.M.'],['Iris','Goo Goo Dolls'],['Linger','The Cranberries'],['Glycerine','Bush']]},
  {id:'2000s',name:'2000s Sing-Along',a:'#d9456b',b:'#a84d8e',t:[['Complicated','Avril Lavigne'],['Sk8er Boi','Avril Lavigne'],['I\'m with You','Avril Lavigne'],['Since U Been Gone','Kelly Clarkson'],['Because of You','Kelly Clarkson'],['Behind These Hazel Eyes','Kelly Clarkson'],['Breakaway','Kelly Clarkson'],['All You Wanted','Michelle Branch'],['A Thousand Miles','Vanessa Carlton'],['You Belong With Me','Taylor Swift'],['Unwritten','Natasha Bedingfield'],['Party In The U.S.A.','Miley Cyrus'],['Bleeding Love','Leona Lewis'],['Hey There Delilah','Plain White T\'s']]},
@@ -1047,9 +1048,9 @@ setInterval(weather,15*60000);
 setInterval(nextPhoto,12000);
 setInterval(()=>{const n=new Date();if(n.getHours()===0&&n.getMinutes()===0){monthOff=0;render()}},60000);
 /* what the December elves (elves.js) are allowed to touch */
-window.Board={get S(){return S},save,render,tick,open,close,home(){if(view!=='cal'||monthOff){view='cal';monthOff=0;render()}}};
+window.Board={get S(){return S},save,render,tick,open,close,home(){if(view!=='cal'||monthOff){view='cal';monthOff=0;render()}},playList(id){const l=allLists().find(x=>x.id===id);if(l)startList(l)},musicOn:()=>!!curList,stopMusic:()=>stopMusic()};
 }
 </script>
-<script src="elves.js?v=6"></script>
+<script src="elves.js?v=7"></script>
 </body>
 </html>
