@@ -518,6 +518,7 @@ function tick(){
  $('date').textContent=MONTHS[n.getMonth()]+' '+n.getDate();
  let h=n.getHours()%12||12;
  $('clock').innerHTML=h+':'+pad(n.getMinutes())+'<small>'+(n.getHours()>=12?'PM':'AM')+'</small>';
+ if(window.elfPaint)elfPaint();
 }
 /* weather (Open-Meteo, no key) */
 const SUNC='#e3a44a',CLD='#e9eef0',CLD2='#b9c4c9',DROP='#8ed0da',SNOW='#ffffff',BOLT='#cdd34f',MOON='#f3e3b4';
@@ -662,6 +663,7 @@ function photoEditor(file,color){return new Promise(async done=>{
 const oc=m=>m&&/^#[0-9a-f]{6}$/i.test(m.color2||'')?m.color2:'color-mix(in srgb,'+(m&&m.color||'#888')+' 35%,#fff)';
 function people(){
  $('people').innerHTML=S.members.map(m=>'<button class="pill'+(filter===m.id?' on':filter?' dim':'')+'" style="--c:'+esc(m.color)+';--o:'+esc(oc(m))+'" data-m="'+esc(m.id)+'">'+av(m)+'<span>'+esc(m.name)+'</span></button>').join('')+
+ (window.elfSeason&&elfSeason()?'<button class="pill gear" id="elfbtn" aria-label="Elf mischief"></button>':'')+
  '<button class="pill gear" id="gear" aria-label="Edit family members">⚙︎</button>';
 }
 /* calendar */
@@ -904,6 +906,7 @@ function render(){
  $('board').innerHTML=view==='cal'?cal():view==='meals'?meals():view==='msg'?msgView():view==='music'?musicView():chores();
  if(view==='msg')wireMsg();if(view==='music')wireMusic();
  document.querySelectorAll('.tab[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ if(window.elfPaint)elfPaint();
 }
 
 /* modals */
@@ -1012,7 +1015,7 @@ function drawPhotos(){
  if(!photos.length){p.innerHTML='<div class="ph"><div>'+SCENE+'<b class="phh">FAMILY <i class="sc">photos</i></b><br>Pick a few favorites and they’ll rotate here.<br><br><button class="lnk" id="padd">add a photo →</button></div></div>';return}
  p.innerHTML=photos.map((s,i)=>'<img alt="" src="'+(/^https:\/\/wtdxngoysurbjvryzaov\.supabase\.co\//.test(s)?esc(s):'')+'"'+(i===pi?' class="show"':'')+'>').join('')+'<div class="pbtns"><button class="btn" id="padd">Add</button><button class="btn" id="pclr">Remove this one</button></div>';
 }
-function nextPhoto(){if(photos.length<2)return;const im=$('pin').querySelectorAll('img');im[pi]?.classList.remove('show');pi=(pi+1)%photos.length;im[pi]?.classList.add('show')}
+function nextPhoto(){if(photos.length<2||window.elfHold)return;const im=$('pin').querySelectorAll('img');im[pi]?.classList.remove('show');pi=(pi+1)%photos.length;im[pi]?.classList.add('show')}
 $('photo').addEventListener('click',e=>{if(e.target.id==='padd')$('pick').click();if(e.target.id==='pclr'&&photoNames[pi]){fetch(API+'?action=photodel&name='+encodeURIComponent(photoNames[pi]),{method:'POST'}).then(r=>r.ok?r.json():null).then(j=>{if(j)setPhotos(j.photos)}).catch(()=>{})}});
 $('pick').onchange=async e=>{
  for(const f of e.target.files){
@@ -1043,7 +1046,10 @@ setInterval(()=>{if(view==='cal'&&!scrim.classList.contains('open'))render()},60
 setInterval(weather,15*60000);
 setInterval(nextPhoto,12000);
 setInterval(()=>{const n=new Date();if(n.getHours()===0&&n.getMinutes()===0){monthOff=0;render()}},60000);
+/* what the December elves (elves.js) are allowed to touch */
+window.Board={get S(){return S},save,render,tick,open,close,home(){if(view!=='cal'||monthOff){view='cal';monthOff=0;render()}}};
 }
 </script>
+<script src="elves.js?v=1"></script>
 </body>
 </html>
