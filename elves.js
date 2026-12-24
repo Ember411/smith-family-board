@@ -252,7 +252,11 @@ async function play(k,byHand){
 
 /* ---------- in between: strolling, dangling, chatting ---------- */
 function sleeps(){const n=new Date(),d=25-n.getDate();return d>1?d+' more sleeps!':d===1?'One more sleep!':d===0?'Merry Christmas!':'Is it Christmas yet?'}
-const LINES=['Psst… got cookies?','I smell cocoa.','Act natural.','Santa says hi.','You didn’t see anything.','Who ate my candy cane?','I’m on the nice list. Mostly.','Boop.','Is anyone looking?'];
+const LINES=['Psst… got cookies?','I smell cocoa.','Act natural.','Santa says hi.','You didn’t see anything.','Who ate my candy cane?','I’m on the nice list. Mostly.','Boop.','Is anyone looking?',
+ 'Look at those puppies, I want to ride one like a horse!','Brooklyn made a mess sewing.','Santa likes clean houses, Brighton and Holland should clean.','Wow! Annie is CUTE! Think she’s into elves?','Throw on some Christmas music, weirdos!'];
+/* go through every line once, in random order, before repeating any */
+let said=[];const line=()=>{if(!said.length)said=[...LINES].sort(()=>Math.random()-.5);return said.pop()};
+const readMs=t=>Math.max(3000,1500+t.length*75);
 async function wander(){
  if(still)return;
  try{await land();for(;;)await stroll()}catch(e){if(e!==STOP)console.warn(e)}
@@ -269,9 +273,9 @@ async function stroll(){
   let x=R(m,vw()-m);if(Math.abs(x-o.x)<e.w*1.1&&Math.abs(o.y-f)<9)x=x<vw()/2?x+e.w*1.4:x-e.w*1.4;
   if(k<.5||phone())await e.go(x,f);
   else if(k<.68)await e.go(R(j.x+m,j.r-m),j.y+4);
-  else if(k<.84){await e.fly(x,-10,1500);await e.fly(x,e.h*R(1.1,1.7),1300);e.cls('wave');await e.talk(pick(LINES),3200);e.cls('wave',false);await wait(1500);await e.fly(x,f,1500);e.cls('fly',false)}
+  else if(k<.84){await e.fly(x,-10,1500);await e.fly(x,e.h*R(1.1,1.7),1300);e.cls('wave');{const t=line();await e.talk(t,readMs(t))};e.cls('wave',false);await wait(1500);await e.fly(x,f,1500);e.cls('fly',false)}
   else{await e.hop(e.x,e.y);await e.hop(e.x,e.y)}
-  if(Math.random()<.55){e.cls(pick(['wave','giggle']));await e.talk(Math.random()<.3?sleeps():pick(LINES),2800);e.cls('wave giggle',false)}
+  if(Math.random()<.55){e.cls(pick(['wave','giggle']));{const t=Math.random()<.2?sleeps():line();await e.talk(t,readMs(t))};e.cls('wave giggle',false)}
   await wait(R(5000,11000));
 }
 let bag=[],timer=0;
