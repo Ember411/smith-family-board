@@ -215,18 +215,18 @@ const PR={
  /* a one-time special: never in the menu or the random rotation */
  graf:{name:'Graffiti',once:1,at:'board',async go(){
   try{await Promise.race([document.fonts.load('40px ElfPaint'),wait(3000)])}catch(e){if(e===STOP)throw e}
-  const r=rect($('board')),h=Math.min(r.h,vh()-(r.y-sy())),lines=phone()?['BRIGHTON','IS A','POOP','HEAD']:['BRIGHTON IS A','POOP HEAD'],COL=['#ff2e88','#19b5fe','#ffd400','#3ddc55','#ff7a1a'];
+  const r=rect($('board')),h=Math.min(r.h,vh()-(r.y-sy())),lines=phone()?['HOLLAND','FARTED,','I CAN','SMELL IT']:['HOLLAND FARTED,','I CAN SMELL IT'],COL=['#ff2e88','#19b5fe','#ffd400','#3ddc55','#ff7a1a'];
   const box=add(lines.map(l=>'<div>'+[...l].map(c=>c===' '?'&nbsp;':'<span>'+c+'</span>').join('')+'</div>').join(''));box.classList.add('e-graf');
   box.style.fontSize='100px';const fs=100*Math.min(r.w*.94/box.offsetWidth,h*.8/box.offsetHeight);box.style.fontSize=fs+'px';
   box.style.left=r.x+(r.w-box.offsetWidth)/2+'px';box.style.top=r.y+(h-box.offsetHeight)/2+'px';
   const ls=[...box.querySelectorAll('span')];ls.forEach((e,i)=>e.style.color=COL[i%COL.length]);
-  a.say('Is Brighton watching?');b.cls('giggle');await wait(2600);a.hush();b.cls('giggle',false);b.say('Perfect. Keep a lookout!');await wait(2000);b.hush();
+  a.say('Do you smell that?');b.cls('giggle');await wait(2600);a.hush();b.cls('giggle',false);b.say('Pee-yew! Tell everyone!');await wait(2000);b.hush();
   a.prop('🎨',.24);let i=0;
   for(const e of ls){const q=rect(e),x0=a.x,y0=a.y;a.cls('fly steady');a.dir(-1);a.reach(q.x+q.w*.6,q.y+q.h*.5);const x1=a.x,y1=a.y;
    await run(i?230:1200,t=>a.set(x0+(x1-x0)*ease(t),y0+(y1-y0)*ease(t)));e.classList.add('on');
    if(i%2===0){const w=Math.max(4,fs*.045),d=add('',{left:q.x+q.w*R(.35,.6)+'px',top:q.y+q.h*.78+'px',width:w+'px',height:fs*R(.25,.6)+'px',background:COL[i%COL.length]});d.className='e-drip';d.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:3500,easing:'ease-out'})}
    i++;await wait(230)}
-  a.cls('steady',false);a.prop('');await a.fly(vw()*.3,floor(),1300);a.cls('fly',false);a.cls('giggle');b.cls('giggle');b.say('Hi, Brighton!');await wait(4000);b.hush();a.say('It wasn’t us!');await wait(3000);a.calm();b.calm();
+  a.cls('steady',false);a.prop('');await a.fly(vw()*.3,floor(),1300);a.cls('fly',false);a.cls('giggle');b.cls('giggle');b.say('Hi, Holland!');await wait(4000);b.hush();a.say('Somebody open a window!');await wait(3000);a.calm();b.calm();
   await linger(STAY);await a.talk('Quick, scrub it off!',2000);await run(1200,t=>{fx.style.opacity=1-t}).finally(()=>{fx.style.opacity=''})}},
 
  dance:{name:'🪩 Dance party',async go(){
@@ -300,7 +300,7 @@ document.addEventListener('keydown',e=>{if(playing&&!e.target.closest('#scrim')&
 addEventListener('resize',()=>{if(layer.hidden)return;const was=playing;if(!phone()){stop();size();const f=floor();a.set(Math.min(a.x,vw()-a.w),f);b.set(Math.min(b.x,vw()-b.w),f);if(was)later();wander()}});
 window.elfPlay=play;
 /* play the graffiti once per screen, only until this moment */
-const ONCE=Date.parse('2026-12-24T08:00:00-07:00');
-if(!still&&Date.now()<ONCE){let seen;try{seen=localStorage.getItem('elf-graf')}catch(e){}
- if(!seen){const go=()=>{if(Date.now()>ONCE)return;if(layer.hidden||busy()||playing)return setTimeout(go,2000);try{localStorage.setItem('elf-graf','1')}catch(e){}play('graf',true)};setTimeout(go,6000)}}
+const ONCE=Date.parse('2026-12-24T08:05:00-07:00');
+if(!still&&Date.now()<ONCE){let seen;try{seen=localStorage.getItem('elf-graf2')}catch(e){}
+ if(!seen){const go=()=>{if(Date.now()>ONCE)return;if(layer.hidden||busy()||playing)return setTimeout(go,2000);try{localStorage.setItem('elf-graf2','1')}catch(e){}play('graf',true)};setTimeout(go,6000)}}
 })();
