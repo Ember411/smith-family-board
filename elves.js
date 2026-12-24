@@ -6,6 +6,7 @@ const B=window.Board;if(!B)return;
 const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const V='1',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PRANK_EVERY=[150,240]; /* seconds between surprise pranks */
+const STAY=120,STAY_SHORT=60; /* seconds a finished prank stays up; the short one is for the clock and the upside-down calendar */
 
 const css=document.createElement('style');css.textContent=`
 #elves{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:9;contain:layout paint}
@@ -137,7 +138,7 @@ const PR={
    await run(Math.max(140,L*3.4),t=>{const l=L*t,q=p.getPointAtLength(l);h.style.strokeDashoffset=p.style.strokeDashoffset=L*(1-t);b.reach(ox+q.x/300*s,oy+q.y/300*s)});
   }
   b.cls('steady',false);b.prop('');const side=Math.max(b.w*.6,r.x-b.w*.55);await b.fly(side,floor(),1400);b.cls('fly',false);b.dir(1);
-  b.say(F.say);a.cls('giggle');await wait(3500);b.hush();a.cls('giggle',false);await wait(14000);
+  b.say(F.say);a.cls('giggle');await wait(3500);b.hush();a.cls('giggle',false);await linger(STAY);
   await a.talk('Quick, somebody’s coming!',1800);await run(700,t=>{box.style.opacity=1-t})}},
 
  days:{name:'🎄 Make every day Christmas',cal:1,at:'board',async go(){
@@ -149,42 +150,42 @@ const PR={
    await run(1250,t=>{a.set(x0+(x1-x0)*t,y);let ch=false;for(let d=0;d<7;d++){const i=w*7+d,m=cs[i].x+cs[i].w/2;if((ltr?a.x>=m:a.x<=m)&&!P.days.has(i)){P.days.add(i);ch=true}}if(ch)elfPaint()})}
   for(let i=0;i<cs.length;i++)P.days.add(i);P.head=P.date=true;P.tick='MERRY CHRISTMAS! ★ MERRY CHRISTMAS AGAIN! ★ TOMORROW IS ALSO CHRISTMAS! ★ SO IS THURSDAY!';elfPaint();
   a.prop('');await a.fly(vw()*.25,floor(),900);a.cls('fly',false);a.cls('dance');b.cls('dance');a.say('Best. Calendar. Ever.');await wait(4000);a.hush();a.cls('dance',false);b.cls('dance',false);
-  await wait(13000);await b.talk('Fine… back to boring numbers.',2000)}},
+  await linger(STAY);await b.talk('Fine… back to boring numbers.',2000)}},
 
  names:{name:'🏷️ Give everyone elf names',at:'people',async go(){
   const ps=[...document.querySelectorAll('#people .pill[data-m]')].map(rect).filter(r=>r.x+r.w/2<vw()),y0=ps[0].b+a.h*.86;P.names=0;b.say('They need better names.');await a.fly(ps[0].x,y0,1200);b.hush();a.prop('🏷️',.22);
   for(let i=0;i<ps.length;i++){await a.hop(ps[i].x+ps[i].w/2,y0,420);P.names=i+1;elfPaint()}
-  P.names=99;elfPaint();a.prop('');await a.fly(vw()*.4,floor(),1200);a.cls('fly',false);a.cls('wave');a.say('Hello, '+pick(NAMES.slice(0,6))+'!');await wait(3000);a.hush();a.cls('wave',false);await wait(16000)}},
+  P.names=99;elfPaint();a.prop('');await a.fly(vw()*.4,floor(),1200);a.cls('fly',false);a.cls('wave');a.say('Hello, '+pick(NAMES.slice(0,6))+'!');await wait(3000);a.hush();a.cls('wave',false);await linger(STAY)}},
 
  jobs:{name:'🍪 Rewrite the chore chart',at:'jobcard',async go(){
   const js=[...document.querySelectorAll('#jobcard .jr')].map(rect);P.jobs=0;a.say('These chores are no fun at all.');await b.fly(js[0].x,js[0].y+b.h*.6,1200);a.hush();b.prop('✏️',.2);
   for(let i=0;i<js.length;i++){await b.hop(js[i].x+js[i].w*.35,Math.min(js[i].y+b.h*.7,floor()),480);await wait(260);P.jobs=i+1;elfPaint()}
-  b.prop('');await b.fly(rect($('jobcard')).x-b.w*.4,floor(),900);b.cls('fly',false);b.dir(1);b.say('Much better.');a.cls('giggle');await wait(3000);b.hush();a.cls('giggle',false);await wait(16000)}},
+  b.prop('');await b.fly(rect($('jobcard')).x-b.w*.4,floor(),900);b.cls('fly',false);b.dir(1);b.say('Much better.');a.cls('giggle');await wait(3000);b.hush();a.cls('giggle',false);await linger(STAY)}},
 
  flip:{name:'🙃 Turn the calendar upside down',at:'board',async go(){
   const bd=$('board'),r=rect(bd);a.say('Is this thing crooked?');await b.go(r.x+r.w*.72,floor());await a.go(r.x+r.w*.2,floor());a.hush();
   bd.style.transition='transform .5s cubic-bezier(.3,1.9,.6,1)';b.cls('giggle');for(const d of[1.5,-2,3]){bd.style.transform='rotate('+d+'deg)';await wait(650)}
   b.say('A little more…');await wait(1200);b.hush();b.cls('giggle',false);
   bd.style.transition='transform 1.6s cubic-bezier(.6,-.2,.3,1.25)';bd.style.transform='rotate(180deg) scale(.94)';await wait(1900);
-  a.say('Uh oh.');await wait(2000);a.hush();b.say('Nobody will notice.');await wait(2600);b.hush();await wait(7000);a.cls('giggle');
+  a.say('Uh oh.');await wait(2000);a.hush();b.say('Nobody will notice.');await wait(2600);b.hush();await linger(STAY_SHORT);a.cls('giggle');
   bd.style.transition='transform 1.5s cubic-bezier(.5,0,.3,1.2)';bd.style.transform='rotate(360deg)';await wait(1700)}},
 
  snow:{name:'❄️ Snowball fight',async go(){
   const y=floor();await Promise.all([a.go(vw()*.1,y),b.go(vw()*.9,y)]);a.dir(1);b.dir(-1);a.flip=false;a.dir(1);a.say('Snowball fight!');await wait(1500);a.hush();
-  for(let i=0;i<9;i++){const e=i%2?b:a,o=i%2?a:b,hit=i===4||i===8;e.cls('wave');const s=vh()*(phone()?.045:.05),x0=e.x+(e===a?1:-1)*e.w*.4,y0=e.y-e.h*.65,
+  for(let i=0;i<21;i++){const e=i%2?b:a,o=i%2?a:b,hit=i%8===4;e.cls('wave');const s=vh()*(phone()?.045:.05),x0=e.x+(e===a?1:-1)*e.w*.4,y0=e.y-e.h*.65,
     tx=hit?o.x:R(vw()*.2,vw()*.8),ty=hit?o.y-o.h*.6:sy()+R(vh()*.2,vh()*.7),ball=add('',{width:s+'px',height:s+'px',left:0,top:0});ball.className='e-splat';
    await run(620,t=>{ball.style.transform='translate('+(x0+(tx-x0)*t-s/2)+'px,'+(y0+(ty-y0)*t-Math.sin(Math.PI*t)*vh()*.18-s/2)+'px) rotate('+t*500+'deg)'});ball.remove();e.cls('wave',false);
    for(let k=0;k<13;k++){const g=k?R(.15,.6):2.1,z=s*g,q=add('',{width:z+'px',height:z*R(.85,1.1)+'px',left:tx-z/2+(k?R(-2,2)*s:0)+'px',top:ty-z/2+(k?R(-1.7,1.7)*s:0)+'px'});q.className='e-splat';
-    q.animate([{transform:'scale(.3)'},{transform:'scale(1)',offset:.03},{transform:'none',opacity:1,offset:.6},{transform:'translateY('+R(40,140)+'px) scaleY(1.4)',opacity:0}],{duration:R(7000,10000),fill:'forwards'})}
-   if(hit){o.cls('giggle');o.say(i===4?'Hey!':'Okay, you win!');await wait(1200);o.hush();o.cls('giggle',false)}
+    q.animate([{transform:'scale(.3)'},{transform:'scale(1)',offset:.03},{transform:'none',opacity:1,offset:.6},{transform:'translateY('+R(40,140)+'px) scaleY(1.4)',opacity:0}],{duration:R(32000,42000),fill:'forwards'})}
+   if(hit){o.cls('giggle');o.say(i===4?'Hey!':i===12?'My hat!':'Okay, you win!');await wait(1200);o.hush();o.cls('giggle',false)}
    await wait(180)}
-  await wait(5000)}},
+  await linger(30)}},
 
  tp:{name:'🧻 Toilet paper the board',at:'board',async go(){
   const r=rect($('board')),n=phone()?6:11,top=r.y;a.say('Special delivery!');await b.fly(r.x+20,top+b.h*.8,1300);a.hush();b.prop('🧻',.26);const st=[];
   for(let i=0;i<n;i++){const x=r.x+(i+.5)/n*r.w;await b.fly(x,top+b.h*R(.75,1),330);const d=add('',{left:x-14+'px',top:top-4+'px',height:R(.35,.92)*Math.min(r.h,vh())+'px',animationDelay:-R(0,3)+'s'});d.className='e-tp';st.push(d);
    d.animate([{clipPath:'inset(0 -10px 100% -10px)'},{clipPath:'inset(0 -10px -10px -10px)'}],{duration:900,easing:'ease-in'})}
-  b.prop('');await b.fly(vw()*.5,floor(),1200);b.cls('fly',false);b.cls('giggle');a.cls('giggle');b.say('So festive.');await wait(2800);b.hush();a.calm();b.calm();await wait(12000);
+  b.prop('');await b.fly(vw()*.5,floor(),1200);b.cls('fly',false);b.cls('giggle');a.cls('giggle');b.say('So festive.');await wait(2800);b.hush();a.calm();b.calm();await linger(STAY);
   await a.talk('Okay, okay, cleaning up!',1500);for(const d of st){d.animate([{transform:'none'},{transform:'translateY(110vh) rotate(20deg)'}],{duration:900,easing:'ease-in',fill:'forwards'});await wait(110)}await wait(800)}},
 
  lights:{name:'💡 Hang Christmas lights',at:'board',async go(){
@@ -193,22 +194,22 @@ const PR={
   const box=add('<svg width="'+r.w+'" height="'+(dip+50)+'" style="overflow:visible"><path d="'+d+'" fill="none" stroke="#1d5a38" stroke-width="4"/>'+Array.from({length:n},(_,i)=>{const q=pt((i+.5)/n);return '<g class="e-bulb" style="animation-delay:'+(-(i%3)*.4)+'s"><circle cx="'+q[0]+'" cy="'+(q[1]+13)+'" r="17" fill="'+col[i%5]+'" opacity=".35"/><ellipse cx="'+q[0]+'" cy="'+(q[1]+13)+'" rx="7" ry="10" fill="'+col[i%5]+'" stroke="rgba(0,0,0,.25)"/></g>'}).join('')+'</svg>',{left:r.x+'px',top:r.y-6+'px'});
   box.style.clipPath='inset(-30px 100% -30px -30px)';b.say('Needs more sparkle.');await a.fly(r.x,r.y+a.h*.8,1200);b.hush();a.dir(1);
   await run(4200,t=>{a.set(r.x+r.w*t,r.y+a.h*.8+Math.sin(t*sw*Math.PI)*8);box.style.clipPath='inset(-30px '+(100-t*103)+'% -30px -30px)'});
-  await a.fly(vw()*.6,floor(),1300);a.cls('fly',false);a.say('Ta-da!');a.cls('wave');await wait(3000);a.calm();await wait(38000);await run(900,t=>{box.style.opacity=1-t})}},
+  await a.fly(vw()*.6,floor(),1300);a.cls('fly',false);a.say('Ta-da!');a.cls('wave');await wait(3000);a.calm();await linger(STAY);await run(900,t=>{box.style.opacity=1-t})}},
 
  clock:{name:'🕐 Break the clock',at:'clock',async go(){
   const r=rect($('clock'));b.say('What does this button do?');await a.fly(r.x+r.w+a.w*.25,Math.max(r.b+a.h*.35,a.h+4),1300);b.hush();a.cls('giggle');
   for(let i=0;i<26;i++){P.clock=Math.ceil(R(0,12))+':'+String(Math.floor(R(0,60))).padStart(2,'0');elfPaint();await wait(90+i*4)}
-  P.clock='🍪:30';elfPaint();a.cls('giggle',false);a.say('It’s cookie thirty!');await wait(3200);a.hush();await a.fly(vw()*.35,floor(),1200);a.cls('fly',false);await wait(10000)}},
+  P.clock='🍪:30';elfPaint();a.cls('giggle',false);a.say('It’s cookie thirty!');await wait(3200);a.hush();await a.fly(vw()*.35,floor(),1200);a.cls('fly',false);await linger(STAY_SHORT)}},
 
  news:{name:'📣 Take over the ticker',cal:1,at:'tk',async go(){
   const r=rect($('tk'));await b.fly(r.x+r.w*.5,r.b+b.h*.9,1200);b.prop('📣',.24);
   P.tick='BREAKING ELF NEWS ★ COOKIE JAR FOUND EMPTY ★ NO SUSPECTS ★ REINDEER SEEN ON ROOF ★ '+NAMES[1].toUpperCase()+' IS ON THE NICE LIST… BARELY ★ SEND MARSHMALLOWS';elfPaint();
-  b.say('Breaking news!');await wait(2600);b.hush();b.prop('');await b.fly(vw()*.7,floor(),1100);b.cls('fly',false);a.cls('giggle');await wait(2000);a.calm();await wait(24000)}},
+  b.say('Breaking news!');await wait(2600);b.hush();b.prop('');await b.fly(vw()*.7,floor(),1100);b.cls('fly',false);a.cls('giggle');await wait(2000);a.calm();await linger(STAY)}},
 
  dance:{name:'🪩 Dance party',async go(){
   const y=floor();await Promise.all([a.go(vw()*.42,y),b.go(vw()*.58,y)]);const d=add('',{});d.className='e-disco';a.say('Dance break!');a.cls('dance');b.cls('dance');await wait(1500);a.hush();
-  for(let i=0;i<16;i++){const e=i%2?a:b;e.dir(i%4<2?1:-1);const m=add(pick(['🎵','🎶','❄️','⭐','🍬']),{left:R(vw()*.1,vw()*.9)+'px',top:y-20+'px',fontSize:R(26,56)+'px'});m.animate([{transform:'none',opacity:1},{transform:'translate('+R(-80,80)+'px,-'+vh()*.8+'px) rotate('+R(-180,180)+'deg)',opacity:0}],{duration:3200,fill:'forwards'});
-   if(i===6)a.hop(a.x+vw()*.14,y,700).catch(()=>{});if(i===7)await b.hop(b.x-vw()*.14,y,700);else await wait(560)}
+  for(let i=0;i<66;i++){const e=i%2?a:b;e.dir(i%4<2?1:-1);const m=add(pick(['🎵','🎶','❄️','⭐','🍬']),{left:R(vw()*.1,vw()*.9)+'px',top:y-20+'px',fontSize:R(26,56)+'px'});m.animate([{transform:'none',opacity:1},{transform:'translate('+R(-80,80)+'px,-'+vh()*.8+'px) rotate('+R(-180,180)+'deg)',opacity:0}],{duration:3200,fill:'forwards'}).onfinish=()=>m.remove();
+   const q=i%16,s=i%32<16?1:-1;if(q===6)a.hop(a.x+s*vw()*.14,y,700).catch(()=>{});if(q===7)await b.hop(b.x-s*vw()*.14,y,700);else await wait(560)}
   a.calm();b.calm();b.say('Whew!');await wait(1500)}}
 };
 const avail=k=>{const p=PR[k];return(!p.cal||document.querySelector('#board .cell'))&&(!p.ok||p.ok())};
@@ -231,8 +232,16 @@ function sleeps(){const n=new Date(),d=25-n.getDate();return d>1?d+' more sleeps
 const LINES=['Psst… got cookies?','I smell cocoa.','Act natural.','Santa says hi.','You didn’t see anything.','Who ate my candy cane?','I’m on the nice list. Mostly.','Boop.','Is anyone looking?'];
 async function wander(){
  if(still)return;
- try{await land();for(;;){
-  await wait(R(2500,6000));if(busy())continue;size();
+ try{await land();for(;;)await stroll()}catch(e){if(e!==STOP)console.warn(e)}
+}
+/* leave the prank up for everyone to find while the two of them stroll about */
+async function linger(sec){const end=performance.now()+sec*1000;
+ if(still)return wait(sec*1000);
+ a.calm();b.calm();await land();
+ while(end-performance.now()>30000)await stroll();
+ await wait(Math.max(0,end-performance.now()))}
+async function stroll(){
+  await wait(R(2500,6000));if(busy())return;size();
   const e=pick([a,b]),o=e===a?b:a,f=floor(),m=e.w*.6,j=rect($('jobcard')),k=Math.random();
   let x=R(m,vw()-m);if(Math.abs(x-o.x)<e.w*1.1&&Math.abs(o.y-f)<9)x=x<vw()/2?x+e.w*1.4:x-e.w*1.4;
   if(k<.5||phone())await e.go(x,f);
@@ -241,7 +250,6 @@ async function wander(){
   else{await e.hop(e.x,e.y);await e.hop(e.x,e.y)}
   if(Math.random()<.55){e.cls(pick(['wave','giggle']));await e.talk(Math.random()<.3?sleeps():pick(LINES),2800);e.cls('wave giggle',false)}
   await wait(R(5000,11000));
- }}catch(e){if(e!==STOP)console.warn(e)}
 }
 let bag=[],timer=0;
 function later(first){clearTimeout(timer);if(still)return;timer=setTimeout(()=>{if(layer.hidden)return;if(busy()||playing)return later(true);
