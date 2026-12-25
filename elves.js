@@ -299,7 +299,7 @@ function later(first){clearTimeout(timer);if(still)return;timer=setTimeout(()=>{
  const i=bag.findIndex(avail);if(i<0){bag=[];return later()}play(bag.splice(i,1)[0])},first?15000:R(...PRANK_EVERY)*1000)}
 
 /* ---------- on and off ---------- */
-const season=()=>new Date().getMonth()===11,diner=()=>!!(window.Diner&&Diner.on()),on=()=>season()&&B.S.elves!==false&&!diner(); /* during burger night they sit in the booth instead (diner.js) */
+const season=()=>new Date().getMonth()===11,diner=()=>!!(window.Diner&&Diner.on()),on=()=>season()&&B.S.elves!==false&&B.S.elves!==new Date().getFullYear()&&!diner(); /* S.elves = a year means they went home for that year and return the next December */ /* during burger night they sit in the booth instead (diner.js) */
 function sync(){const want=on();if(want===!layer.hidden)return;
  if(want){layer.hidden=false;size();const f=floor();a.set(-a.w,f);b.set(vw()+b.w,f);
   if(still){a.set(vw()*.1,f);b.set(vw()*.9,f)}
