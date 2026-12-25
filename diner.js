@@ -127,25 +127,31 @@ class Eater{
 }
 function talk(n,t){const s=frontEl.querySelector('.dn-say.'+n);s.textContent=t;s.classList.add('on');const g=gen;setTimeout(()=>{if(g===gen)s.classList.remove('on')},readMs(t))}
 function count(){eaten++;try{localStorage.setItem('diner-eaten',eaten)}catch(e){}const b=frontEl.querySelector('.dn-tag b');if(b)b.textContent=eaten}
+/* game night (game.js) reuses this scene in green: same rules, different paint */
+const game=window.GameNight&&GameNight({FOOD,run,wait,talk,ease,pick,R,readMs,STOP,W,H});
+if(game){const map={'#c9262e':'#2f6b4f','#b81c24':'#24573f','#c4232b':'#2b6349','#9c1b22':'#1f4c38','#7d1218':'#153526','#8f141b':'#1d4a36','#c01f27':'#24573f','#7d1a1d':'#5f3a1c'};
+ const g=document.createElement('style');g.textContent=css.textContent.split('\n').filter(l=>/^:root\.diner/.test(l)).join('\n').replace(/:root\.diner/g,':root.diner.game').replace(/#[0-9a-f]{6}/g,c=>map[c]||c)+'\n:root.diner.game .dn-awn{background:#24573f}'+game.css;document.head.appendChild(g)}
+let cur=null;
 function fit(){if(!frontEl)return;const ph=$('photo'),w=ph.clientWidth,h=ph.clientHeight,k=Math.min(w/W,h/H),pin=$('pin').style;if(!w)return;
  for(const e of[backEl,frontEl])e.style.setProperty('--k',k);
  frontEl.querySelectorAll('.dn-stage').forEach(s=>s.style.transform='scale('+k+')');
  /* the family photos hang in a frame on the restaurant wall, and grow if the wall has room */
- const top=60*k,bot=h-(H-262)*k,fh=bot-top,fw=Math.min(fh*1.1,214*k+(fh-202*k)*.4);pin.left=(w-fw)/2+'px';pin.top=top+'px';pin.width=fw+'px';pin.height=fh+'px';pin.borderWidth=7*k+'px'}
-function show(){
- gen++;document.documentElement.classList.add('diner');const ph=$('photo');
+ const top=60*k,bot=h-(H-(cur==='game'?game.photoBottom:262))*k,fh=bot-top,fw=Math.min(fh*1.1,214*k+(fh-202*k)*.4);pin.left=(w-fw)/2+'px';pin.top=top+'px';pin.width=fw+'px';pin.height=fh+'px';pin.borderWidth=7*k+'px'}
+function show(m){
+ gen++;cur=m;const G=m==='game';document.documentElement.classList.add('diner');document.documentElement.classList.toggle('game',G);const ph=$('photo');
  backEl=document.createElement('div');backEl.id='dnback';backEl.className='dn-l';
  frontEl=document.createElement('div');frontEl.id='dnfront';frontEl.className='dn-l';frontEl.setAttribute('aria-hidden','true');
- frontEl.innerHTML='<div class="dn-awn">★ Smith Family Burgers ★</div><div class="dn-stage"><div class="bd"></div><svg width="'+W+'" height="'+H+'">'+front+'</svg><div class="am"></div><div class="dn-tag" style="left:10px">burgers eaten<b>'+eaten+'</b></div><div class="dn-tag" style="right:10px">Today:<br>Reindeer Rings<br>Cocoa Shakes</div><div class="dn-say a"></div><div class="dn-say b"></div></div>';
- backEl.innerHTML='<div class="dn-stage"><svg width="'+W+'" height="'+H+'">'+back+'</svg></div>';
+ frontEl.innerHTML=G?'<div class="dn-awn">'+game.title+'</div><div class="dn-stage">'+game.html+'</div>':'<div class="dn-awn">★ Smith Family Burgers ★</div><div class="dn-stage"><div class="bd"></div><svg width="'+W+'" height="'+H+'">'+front+'</svg><div class="am"></div><div class="dn-tag" style="left:10px">burgers eaten<b>'+eaten+'</b></div><div class="dn-tag" style="right:10px">Today:<br>Reindeer Rings<br>Cocoa Shakes</div><div class="dn-say a"></div><div class="dn-say b"></div></div>';
+ backEl.innerHTML='<div class="dn-stage"><svg width="'+W+'" height="'+H+'">'+(G?game.back:back)+'</svg></div>';
  ph.append(backEl,frontEl);
  const A=new Eater('a',frontEl.querySelector('.bd'),frontEl.querySelector('.am')),C=new Eater('b',frontEl.querySelector('.bd'),frontEl.querySelector('.am'));
  const old=fit;ro=new ResizeObserver(()=>{old();backEl&&(backEl.firstChild.style.transform=frontEl.querySelector('.dn-stage').style.transform)});ro.observe(ph);
- if(still){for(const e of[A,C]){e.take('burger');e.bite(0);e.to(e.hold)}}else{lastSay=performance.now()-9000;A.dine(0);const g=gen;setTimeout(()=>{if(g===gen)C.dine(2)},1300)}
+ if(G)game.start(frontEl,A,C,still);else if(still){for(const e of[A,C]){e.take('burger');e.bite(0);e.to(e.hold)}}else{lastSay=performance.now()-9000;A.dine(0);const g=gen;setTimeout(()=>{if(g===gen)C.dine(2)},1300)}
  window.dinerEaters=[A,C]}
-function hide(){gen++;document.documentElement.classList.remove('diner');ro&&ro.disconnect();backEl.remove();frontEl.remove();backEl=frontEl=null;$('pin').removeAttribute('style')}
-const on=()=>B.S.diner===true;
-function sync(){if(on()!==!!frontEl){on()?show():hide();B.render()}}
-window.Diner={on,set(v){B.S.diner=!!v;B.save();sync()}};
+function hide(){gen++;cur=null;document.documentElement.classList.remove('diner','game');ro&&ro.disconnect();backEl.remove();frontEl.remove();backEl=frontEl=null;$('pin').removeAttribute('style')}
+/* S.diner: true = burger night, 'game' = game night */
+const mode=()=>B.S.diner==='game'&&game?'game':B.S.diner===true?'eat':null,on=()=>!!mode();
+function sync(){const m=mode();if(m===cur)return;if(cur)hide();if(m)show(m);B.render()}
+window.Diner={on,mode,set(v){B.S.diner=v==='game'?v:!!v;B.save();sync()}};
 setInterval(sync,2000);sync();
 })();

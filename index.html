@@ -1056,7 +1056,8 @@ setInterval(()=>{const n=new Date();if(n.getHours()===0&&n.getMinutes()===0){mon
 window.Board={get S(){return S},save,render,tick,open,close,home(){if(view!=='cal'||monthOff){view='cal';monthOff=0;render()}},playList(id){const l=allLists().find(x=>x.id===id);if(l)startList(l)},musicOn:()=>!!curList,stopMusic:()=>stopMusic()};
 }
 </script>
-<script src="diner.js?v=1"></script>
-<script src="elves.js?v=8"></script>
+<script src="game.js?v=1"></script>
+<script src="diner.js?v=2"></script>
+<script src="elves.js?v=9"></script>
 </body>
 </html>
