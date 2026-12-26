@@ -7,7 +7,7 @@ const B=window.Board;if(!B)return;
 const hash=(location.hash.match(/^#ranch(?:=(\w+))?/)||0),demo=!!hash,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const V='3',$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
-const testing=()=>demo||+(B.S.ranchTest||0)>Date.now(),EVERY=()=>testing()?[2,5]:[50,110]; /* seconds between activities */
+const testing=()=>demo||+(B.S.ranchTest||0)>Date.now(),EVERY=()=>demo?[2,5]:testing()?[8,20]:[50,110]; /* seconds between activities */
 
 const AP={"ual":[282,329,134,313,108,438,54,125],"fal":[274,537,107,350,643,233,43,140],"uar":[610,329,127,313,166,438,51,125],"far":[635,537,111,349,690,233,44,140],"torso":[309,193,407,502,0,233,163,201],"head":[366,3,283,277,328,438,113,111],"thl":[343,588,170,567,236,0,68,227],"shl":[335,1016,142,513,380,0,57,205],"thr":[509,588,171,567,308,0,68,227],"shr":[546,1016,134,513,441,0,54,205],"torsob":[308,247,404,441,381,233,162,176],"headb":[366,7,287,499,167,233,115,200],"ualb":[283,328,123,314,0,438,49,126],"falb":[273,537,104,351,738,233,42,140],"uarb":[613,327,128,315,53,438,51,126],"farb":[641,537,108,349,784,233,43,140],"thlb":[339,582,173,573,0,0,69,229],"shlb":[334,1016,136,508,631,0,54,203],"thrb":[508,582,169,573,73,0,68,229],"shrb":[546,1016,136,508,689,0,54,203],"torsos":[401,285,231,401,547,233,92,160],"heads":[348,5,320,509,499,0,128,204],"uas":[406,333,123,304,275,438,49,122],"fas":[416,534,125,313,221,438,50,125],"ths":[392,578,218,573,145,0,87,229],"shs":[416,1022,227,496,286,233,91,198]};
 const AJ={"SL":[352,378],"EL":[317,588],"HL":[322,838],"SR":[668,378],"ER":[703,588],"HR":[698,838],"PL":[425,705],"KL":[410,1085],"FL":[392,1497],"PR":[592,705],"KR":[610,1085],"FR":[628,1497],"NK":[510,262],"HP":[510,705],"s":{"A":[[462,392],[460,585],[496,800]],"L":[[504,705],[486,1085],[484,1500]]}};
@@ -194,31 +194,33 @@ function step(dt){clock+=dt;annie.t+=dt;size();[...steps].forEach(f=>f(dt));if(h
 
 /* ---------- when they come out ---------- */
 const busy=()=>document.hidden||$('scrim').classList.contains('open')||!!document.querySelector('.pe')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
-let until=0; /* "bring them out now" on this screen */
+/* saved with the board so a phone can run the TV: an hour out by hand (ranchTest), a break (ranchRest), a picked job (ranchJob) */
+const resting=()=>(B.S.ranchRest||0)>Date.now(),jobStamp=()=>(B.S.ranchJob||{}).t||0;let seen=null;
 const plan=()=>B.S.ranch&&typeof B.S.ranch==='object'?B.S.ranch:{days:[]};
-const due=()=>{if(testing()||Date.now()<until)return true;const p=plan(),n=new Date(),h=n.getHours();return((p.days||[]).includes(n.getDay())&&h>=(p.from??8)&&h<(p.to??21))||!!(B.eventNow&&B.eventNow(/fredrika|\bhorse|\briding\b|\bride\b/i))};
+const due=()=>{if(testing())return true;if(resting())return false;const p=plan(),n=new Date(),h=n.getHours();return((p.days||[]).includes(n.getDay())&&h>=(p.from??8)&&h<(p.to??21))||!!(B.eventNow&&B.eventNow(/fredrika|\bhorse|\briding\b|\bride\b/i))};
 /* he has the board while he is on shift; they wait for their turn */
 const taken=()=>{const s=$('shift');return !!(s&&!s.hidden)||!!(window.Diner&&Diner.on())};
 function reset(){gen++;steps.clear();props=[];bits=[];annie.say='';annie.also=null;annie.wavy=annie.lasso=annie.hold=false;annie.ride=false;annie.show=horse.show=false;rope=false;horse.jump=0;horse.lift=0;horse.pitch=0;horse.chew=0;horse.toNeck=horse.toNod=horse.neck=horse.nod=0;halt();set('idle')}
 let next=null,bag=[];
 async function loop(){const q=gen;try{await wait(500);for(;;){let j=next;next=null;if(!j){if(!bag.length)bag=Object.keys(JOB).sort(()=>Math.random()-.5);j=bag.pop()}await dress();await JOB[j].go();annie.show=horse.show=false;await wait(R(...EVERY())*1000)}}
  catch(e){if(e!==STOP){console.warn('lost a stirrup',e);if(q===gen){reset();const k=gen;setTimeout(()=>k===gen&&!cv.hidden&&loop(),15000)}}}}
-function sync(){const w=!!(due()&&!taken()&&AS.ok&&HS.ok&&HS2.ok&&!still);if(w===!cv.hidden)return;if(w){cv.hidden=false;size();reset();last=performance.now();raf=requestAnimationFrame(frame);loop()}else{cancelAnimationFrame(raf);reset();cv.hidden=true}}
-function start(j){next=j;if(cv.hidden){until=Date.now()+3600e3;sync()}else{reset();loop()}}
+function sync(){if(seen===null)seen=jobStamp();else if(jobStamp()!==seen){seen=jobStamp();const j=B.S.ranchJob.j;if(JOB[j]&&due()){next=j;if(!cv.hidden){reset();loop()}}}
+ const w=!!(due()&&!taken()&&AS.ok&&HS.ok&&HS2.ok&&!still);if(w===!cv.hidden)return;if(w){cv.hidden=false;size();reset();last=performance.now();raf=requestAnimationFrame(frame);loop()}else{cancelAnimationFrame(raf);reset();cv.hidden=true}}
+function start(j){next=j;if(cv.hidden)sync();else{reset();loop()}}
 window.Ranch={wear:k=>{const f=FITS.find(x=>x.k===k);AS=sheetOf(f);rack=[k]},get wearing(){return wearing},start,step,annie,horse,jobs:Object.keys(JOB)};
 window.ranchBtn=()=>'<button class="pill gear" id="rnbtn" aria-label="Annie and Fredrika"></button>';
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-function menu(){const p=plan(),out=!cv.hidden,wait1=taken();
- B.open('<h2>Annie &amp; Fredrika</h2><p style="color:var(--mute);margin-top:-6px">'+(wait1?'They’ll come out when the board is free.':'Pick something for them to do right now.')+'</p>'+(wait1?'':'<div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-rn="'+k+'">'+j.name+'</button>').join('')+'</div>')
+function menu(){const p=plan(),busyNow=!!(window.Diner&&Diner.on()),dad=!!($('shift')&&!$('shift').hidden),out=!busyNow&&due()&&!(dad&&!testing());
+ B.open('<h2>Annie &amp; Fredrika</h2><p style="color:var(--mute);margin-top:-6px">'+(busyNow?'They’ll come out when burger or game night is over.':out?'They’re out now. Pick something for them to do.':'Pick something and they’ll come out for an hour, any day.'+(dad?' Firefighter Dad will step off until they’re done.':''))+(busyNow?'':' The TV follows in about half a minute.')+'</p>'+(busyNow?'':'<div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-rn="'+k+'">'+j.name+'</button>').join('')+'</div>')
   +'<p style="margin:14px 0 6px;font-weight:800">Days they come out by themselves</p><div class="chips">'+DN.map((d,i)=>'<button type="button" class="chip'+((p.days||[]).includes(i)?' on':'')+'" style="--c:#7a3d6e" data-rd="'+i+'">'+d+'</button>').join('')+'</div>'
   +'<p style="margin:14px 0 6px;font-weight:800">What Annie wears</p><div class="chips">'+[{k:'',n:'Surprise me'},...FITS].map(f=>'<button type="button" class="chip'+((p.outfit||'')===f.k?' on':'')+'" style="--c:#8a5a2c" data-rf="'+f.k+'">'+f.n+'</button>').join('')+'</div>'
-  +'<div class="acts"><button type="button" class="btn" id="rncl">Close</button>'+(out?'<button type="button" class="btn pri" id="rnoff">Back to the barn</button>':'')+'</div>');
- $('rncl').onclick=B.close;if($('rnoff'))$('rnoff').onclick=()=>{until=0;B.close();if(due()){napTo=Date.now()+3600e3}sync()};
- $('modal').querySelectorAll('[data-rn]').forEach(x=>x.onclick=()=>{napTo=0;B.close();start(x.dataset.rn)});
+  +'<div class="acts"><button type="button" class="btn" id="rncl">Close</button>'+(busyNow?'':'<button type="button" class="btn pri" id="rnoff">'+(out?'Back to the barn':'Bring them out')+'</button>')+'</div>');
+ const bring=()=>{B.S.ranchRest=0;B.S.ranchTest=Date.now()+3600e3};
+ $('rncl').onclick=B.close;if($('rnoff'))$('rnoff').onclick=()=>{if(out){B.S.ranchTest=0;B.S.ranchRest=due()?Date.now()+3600e3:0}else bring();B.save();B.close();sync()};
+ $('modal').querySelectorAll('[data-rn]').forEach(x=>x.onclick=()=>{bring();B.S.ranchJob={j:x.dataset.rn,t:Date.now()};B.save();B.close();sync()});
  $('modal').querySelectorAll('[data-rd]').forEach(x=>x.onclick=()=>{const i=+x.dataset.rd,q=plan(),d=new Set(q.days||[]);d.has(i)?d.delete(i):d.add(i);B.S.ranch={...q,days:[...d].sort()};B.save();x.classList.toggle('on')});
  $('modal').querySelectorAll('[data-rf]').forEach(x=>x.onclick=()=>{B.S.ranch={days:[],...plan(),outfit:x.dataset.rf};B.save();$('modal').querySelectorAll('[data-rf]').forEach(y=>y.classList.toggle('on',y===x))})}
-let napTo=0;const due0=due;
 document.addEventListener('click',e=>{if(e.target.closest('#rnbtn'))menu()});
 if(hash[1]&&JOB[hash[1]])next=hash[1];
-const go0=sync;setInterval(()=>{if(Date.now()<napTo){if(!cv.hidden){cancelAnimationFrame(raf);reset();cv.hidden=true}return}go0()},1000);B.render();
+setInterval(sync,1000);B.render();
 })();

@@ -284,7 +284,7 @@ function step(dt){clock+=dt;man.t+=dt;size();MODE[man.mode]&&MODE[man.mode](man.
 const busy=()=>document.hidden||$('scrim').classList.contains('open')||!!document.querySelector('.pe')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
 /* these live with the board's saved things, so a phone can run the TV: a break, an extra hour out, and a job picked by hand */
 const resting=()=>(B.S.shiftRest||0)>Date.now(),jobStamp=()=>(B.S.shiftJob||{}).t||0;let seen=null;
-const onShift=()=>testing()||!!(B.onShift&&B.onShift()),dinerOn=()=>!!(window.Diner&&Diner.on()),want=()=>onShift()&&!dinerOn()&&!resting();
+const onShift=()=>testing()||!!(B.onShift&&B.onShift()),dinerOn=()=>!!(window.Diner&&Diner.on()),want=()=>onShift()&&!dinerOn()&&!resting()&&!((B.S.ranchTest||0)>Date.now()); /* Annie and Fredrika, called out by hand, get the board for their hour */
 const asleep=()=>{const h=new Date().getHours();return h>=NIGHT[0]||h<NIGHT[1]};
 function reset(){gen++;steps.clear();props=[];bits=[];man.say='';man.carry='';man.mask=false;man.rot=0;man.plant=true;man.quick=12;man.lift=0;set('idle');man.z=5}
 let bag=[],next=null;
@@ -306,9 +306,9 @@ function sync(){if(seen===null)seen=jobStamp();else if(jobStamp()!==seen){seen=j
  B.render()}
 function start(j){if(cv.hidden||still)return;next=j;reset();man.show=false;shift()}
 window.ShiftDad={get worn(){return worn},blink:()=>clock%4.3<.14||clock%11<.12,start,step,man,jobs:Object.keys(JOB)};
-function menu(){const out=onShift()&&!resting();
+function menu(){const out=want();
  B.open('<h2>Firefighter Dad</h2><p style="color:var(--mute);margin-top:-6px">'+(out?'He’s on the board now. Pick a job, or let him find his own work.':'He comes out by himself on Fire Shift days. Pick a job to bring him out now for an hour.')+' The TV follows in about half a minute.</p><div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-ffjob="'+k+'">'+j.name+'</button>').join('')+'</div><p style="margin:14px 0 6px;font-weight:800">What he wears</p><div class="chips">'+[['','Fits the job'],['station','Station uniform'],['turnout','Turnouts']].map(f=>'<button type="button" class="chip'+((B.S.shiftFit||'')===f[0]?' on':'')+'" style="--c:#a3262b" data-ffit="'+f[0]+'">'+f[1]+'</button>').join('')+'</div><div class="acts"><button type="button" class="btn" id="ffcl">Close</button><button type="button" class="btn pri" id="ffoff">'+(out?'Send him off for now':'Bring him out')+'</button></div>');
- const bring=()=>{B.S.shiftRest=0;if(!onShift())B.S.shiftTest=Date.now()+3600e3};
+ const bring=()=>{B.S.shiftRest=0;B.S.ranchTest=0;if(!onShift())B.S.shiftTest=Date.now()+3600e3};
  $('ffcl').onclick=B.close;
  $('ffoff').onclick=()=>{if(out){B.S.shiftTest=0;B.S.shiftRest=onShift()?Date.now()+3600e3:0}else bring();B.save();B.close();sync()};
  $('modal').querySelectorAll('[data-ffit]').forEach(x=>x.onclick=()=>{B.S.shiftFit=x.dataset.ffit;B.save();$('modal').querySelectorAll('[data-ffit]').forEach(y=>y.classList.toggle('on',y===x))});
