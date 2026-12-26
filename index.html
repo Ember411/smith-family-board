@@ -658,6 +658,7 @@ const JICON={
 function people(){
  $('people').innerHTML=S.members.map(m=>'<button class="pill'+(filter===m.id?' on':filter?' dim':'')+'" style="--c:'+esc(m.color)+';--o:'+esc(oc(m))+'" data-m="'+esc(m.id)+'">'+av(m)+'<span class="nm">'+esc(m.name)+'</span>'+S.jobs.filter(j=>whoOf(j).includes(m.id)).map(j=>'<span class="jic" role="img" title="'+esc(j.name)+'" aria-label="'+esc(j.name)+'">'+(JICON[j.id]||'✱')+'</span>').join('')+'</button>').join('')+
  (window.elfSeason&&elfSeason()?'<button class="pill gear" id="elfbtn" aria-label="Elf mischief"></button>':'')+
+ (window.ranchBtn?ranchBtn():'')+
  (window.shiftOn&&shiftOn()?'<button class="pill gear" id="ffbtn" aria-label="On-shift jobs"></button>':'')+
  '<button class="pill gear" id="gear" aria-label="Edit family members">⚙︎</button>';
 }
@@ -1046,7 +1047,9 @@ setInterval(()=>{const n=new Date();if(n.getHours()===0&&n.getMinutes()===0){mon
 const shiftNow=()=>{const t=Date.now(),n=new Date();if(synced.some(e=>(e.calendar==='Fire Shifts'||/\bon shift\b/i.test(e.title||''))&&!e.all_day&&t>=Date.parse(e.starts_at)&&t<Date.parse(e.ends_at||e.starts_at)))return true;
  const m=n.getHours()*60+n.getMinutes(),y=ymd(addD(n,-1)),d=ymd(n);
  return S.events.concat(syncedFor(d).filter(e=>!e.start)).some(e=>{if(!/\bon shift\b/i.test(e.title||''))return false;const a=mins(e.start),b=mins(e.end);if(a==null)return e.date===d;if(b==null)return e.date===d&&m>=a;return b>a?e.date===d&&m>=a&&m<b:(e.date===d&&m>=a)||(e.date===y&&m<b)})};
-window.Board={onShift:shiftNow,get S(){return S},save,render,tick,open,close,home(){if(view!=='cal'||monthOff){view='cal';monthOff=0;render()}},playList(id){const l=allLists().find(x=>x.id===id);if(l)startList(l)},musicOn:()=>!!curList,stopMusic:()=>stopMusic()};
+/* is an event with a matching title happening now? all-day ones count all day */
+const eventNow=re=>{const n=new Date(),k=ymd(n),m=n.getHours()*60+n.getMinutes();return S.events.concat(syncedFor(k)).some(e=>{if(e.date!==k||!re.test(e.title||''))return false;const a=mins(e.start),b=mins(e.end);if(a==null)return true;return m>=a&&(b==null?m<a+60:b<a||m<b)})};
+window.Board={onShift:shiftNow,eventNow,get S(){return S},save,render,tick,open,close,home(){if(view!=='cal'||monthOff){view='cal';monthOff=0;render()}},playList(id){const l=allLists().find(x=>x.id===id);if(l)startList(l)},musicOn:()=>!!curList,stopMusic:()=>stopMusic()};
 }
 </script>
 <script src="game.js?v=1"></script>
@@ -1054,6 +1057,7 @@ window.Board={onShift:shiftNow,get S(){return S},save,render,tick,open,close,hom
 <script src="elves.js?v=11"></script>
 <script src="farewell.js?v=2"></script>
 <script src="shift.js?v=4"></script>
+<script src="ranch.js?v=1"></script>
 <script src="newyear.js?v=2"></script>
 </body>
 </html>
