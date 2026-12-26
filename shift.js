@@ -282,8 +282,9 @@ function step(dt){clock+=dt;man.t+=dt;size();MODE[man.mode]&&MODE[man.mode](man.
 
 /* ---------- on and off ---------- */
 const busy=()=>document.hidden||$('scrim').classList.contains('open')||!!document.querySelector('.pe')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
-let rest=0; /* "take a break" lasts until this time, on this screen only */
-const onShift=()=>testing()||!!(B.onShift&&B.onShift()),dinerOn=()=>!!(window.Diner&&Diner.on()),want=()=>onShift()&&!dinerOn()&&Date.now()>rest;
+/* these live with the board's saved things, so a phone can run the TV: a break, an extra hour out, and a job picked by hand */
+const resting=()=>(B.S.shiftRest||0)>Date.now(),jobStamp=()=>(B.S.shiftJob||{}).t||0;let seen=null;
+const onShift=()=>testing()||!!(B.onShift&&B.onShift()),dinerOn=()=>!!(window.Diner&&Diner.on()),want=()=>onShift()&&!dinerOn()&&!resting();
 const asleep=()=>{const h=new Date().getHours();return h>=NIGHT[0]||h<NIGHT[1]};
 function reset(){gen++;steps.clear();props=[];bits=[];man.say='';man.carry='';man.mask=false;man.rot=0;man.plant=true;man.quick=12;man.lift=0;set('idle');man.z=5}
 let bag=[],next=null;
@@ -296,19 +297,23 @@ async function shift(first){const q=gen;
    while(clock<end){const k=Math.random();if(k<.35)await walk(clamp(W*R(.08,.92),90*S,W-90*S),R(.6,1.1));else if(k<.6){set('wave');await talk(line());set('idle')}else if(k<.7){set('salute');await wait(2200);set('idle')}await wait(R(1200,2600));set('look');await wait(R(4000,9000));set('idle')}
    if(!bag.length)bag=Object.keys(JOB).filter(j=>testing()||j!=='nap').sort(()=>Math.random()-.5);await doJob(bag.pop())}
  }catch(e){if(e!==STOP){console.warn('dropped the hose',e);if(q===gen){reset();man.show=false;setTimeout(()=>q+1===gen&&shift(),20000)}}}}
-function sync(){if(want())loadRigs();const w=!!(want()&&GEAR.station.rim&&GEAR.turnout.rim);if(w===!cv.hidden)return;
+function sync(){if(seen===null)seen=jobStamp();else if(jobStamp()!==seen){seen=jobStamp();const j=B.S.shiftJob.j;if(JOB[j]&&want()){if(cv.hidden)next=j;else start(j)}}
+ if(want())loadRigs();const w=!!(want()&&GEAR.station.rim&&GEAR.turnout.rim);if(w===!cv.hidden)return;
  if(w){cv.hidden=false;size();reset();man.show=false;last=performance.now();
   if(still){wear('');stand(W*.12);man.p={...REST};step(.03);return}
   raf=requestAnimationFrame(frame);shift(true)}
  else{cancelAnimationFrame(raf);reset();cv.hidden=true}
  B.render()}
 function start(j){if(cv.hidden||still)return;next=j;reset();man.show=false;shift()}
-window.shiftOn=()=>onShift()&&!dinerOn();
 window.ShiftDad={get worn(){return worn},blink:()=>clock%4.3<.14||clock%11<.12,start,step,man,jobs:Object.keys(JOB)};
-document.addEventListener('click',e=>{if(!e.target.closest('#ffbtn'))return;const o=Date.now()>rest;
- B.open('<h2>On shift</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick a job, or let him find his own work.':'He’s on a break.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-ffjob="'+k+'">'+j.name+'</button>').join('')+'</div>':'')+'<p style="margin:14px 0 6px;font-weight:800">What he wears</p><div class="chips">'+[['','Fits the job'],['station','Station uniform'],['turnout','Turnouts']].map(f=>'<button type="button" class="chip'+((B.S.shiftFit||'')===f[0]?' on':'')+'" style="--c:#a3262b" data-ffit="'+f[0]+'">'+f[1]+'</button>').join('')+'</div><div class="acts"><button type="button" class="btn" id="ffcl">Close</button><button type="button" class="btn pri" id="ffoff">'+(o?'Take an hour off':'Back to work')+'</button></div>');
- $('ffcl').onclick=B.close;$('ffoff').onclick=()=>{rest=o?Date.now()+3600e3:0;B.close();sync()};
+function menu(){const out=onShift()&&!resting();
+ B.open('<h2>Firefighter Dad</h2><p style="color:var(--mute);margin-top:-6px">'+(out?'He’s on the board now. Pick a job, or let him find his own work.':'He comes out by himself on Fire Shift days. Pick a job to bring him out now for an hour.')+' The TV follows in about half a minute.</p><div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-ffjob="'+k+'">'+j.name+'</button>').join('')+'</div><p style="margin:14px 0 6px;font-weight:800">What he wears</p><div class="chips">'+[['','Fits the job'],['station','Station uniform'],['turnout','Turnouts']].map(f=>'<button type="button" class="chip'+((B.S.shiftFit||'')===f[0]?' on':'')+'" style="--c:#a3262b" data-ffit="'+f[0]+'">'+f[1]+'</button>').join('')+'</div><div class="acts"><button type="button" class="btn" id="ffcl">Close</button><button type="button" class="btn pri" id="ffoff">'+(out?'Send him off for now':'Bring him out')+'</button></div>');
+ const bring=()=>{B.S.shiftRest=0;if(!onShift())B.S.shiftTest=Date.now()+3600e3};
+ $('ffcl').onclick=B.close;
+ $('ffoff').onclick=()=>{if(out){B.S.shiftTest=0;B.S.shiftRest=onShift()?Date.now()+3600e3:0}else bring();B.save();B.close();sync()};
  $('modal').querySelectorAll('[data-ffit]').forEach(x=>x.onclick=()=>{B.S.shiftFit=x.dataset.ffit;B.save();$('modal').querySelectorAll('[data-ffit]').forEach(y=>y.classList.toggle('on',y===x))});
- $('modal').querySelectorAll('[data-ffjob]').forEach(x=>x.onclick=()=>{B.close();start(x.dataset.ffjob)})});
+ $('modal').querySelectorAll('[data-ffjob]').forEach(x=>x.onclick=()=>{bring();B.S.shiftJob={j:x.dataset.ffjob,t:Date.now()};B.save();B.close();sync()})}
+document.addEventListener('click',e=>{if(e.target.closest('#ffbtn'))menu()});
+window.shiftBtn=()=>'<button class="pill gear" id="ffbtn" aria-label="Firefighter Dad"></button>';B.render();
 for(const k in GEAR){const im=new Image();im.onload=()=>{const q=GEAR[k];q.img=im;q.dim=bakeDim(im,q.p);q.rim=bakeRim(im,q.p);if(GEAR.station.rim&&GEAR.turnout.rim){if(hash[1]&&JOB[hash[1]])next=hash[1];sync();setInterval(sync,2000)}};im.src='shift/jeremy-'+k+'.webp?v='+V}
 })();

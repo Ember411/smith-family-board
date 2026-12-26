@@ -352,6 +352,7 @@ h2 .sc,h3 .sc{margin:0 .15em}
 .pill .av{border-color:var(--o)}
 
 /* chore icon beside the name */
+@media (max-width:1100px){.people .pill.gear{order:-1}}
 .people .pill:not(.gear){flex:1 0 auto;min-width:0;padding:0 10px}.pill .nm{flex:none}
 .pill .jic{flex:none;display:grid;place-items:center;width:clamp(28px,2.1vw,40px);height:clamp(28px,2.1vw,40px);border-radius:50%;background:#fffaf0;color:#1f2340;margin-left:-2px;box-shadow:0 1px 4px rgba(31,35,64,.25)}
 .pill .jic svg{width:76%;height:76%;display:block}
@@ -659,7 +660,7 @@ function people(){
  $('people').innerHTML=S.members.map(m=>'<button class="pill'+(filter===m.id?' on':filter?' dim':'')+'" style="--c:'+esc(m.color)+';--o:'+esc(oc(m))+'" data-m="'+esc(m.id)+'">'+av(m)+'<span class="nm">'+esc(m.name)+'</span>'+S.jobs.filter(j=>whoOf(j).includes(m.id)).map(j=>'<span class="jic" role="img" title="'+esc(j.name)+'" aria-label="'+esc(j.name)+'">'+(JICON[j.id]||'✱')+'</span>').join('')+'</button>').join('')+
  (window.elfSeason&&elfSeason()?'<button class="pill gear" id="elfbtn" aria-label="Elf mischief"></button>':'')+
  (window.ranchBtn?ranchBtn():'')+
- (window.shiftOn&&shiftOn()?'<button class="pill gear" id="ffbtn" aria-label="On-shift jobs"></button>':'')+
+ (window.shiftBtn?shiftBtn():'')+
  '<button class="pill gear" id="gear" aria-label="Edit family members">⚙︎</button>';
 }
 /* calendar */
@@ -1056,7 +1057,7 @@ window.Board={onShift:shiftNow,eventNow,get S(){return S},save,render,tick,open,
 <script src="diner.js?v=2"></script>
 <script src="elves.js?v=11"></script>
 <script src="farewell.js?v=2"></script>
-<script src="shift.js?v=6"></script>
+<script src="shift.js?v=7"></script>
 <script src="ranch.js?v=4"></script>
 <script src="newyear.js?v=2"></script>
 </body>
