@@ -143,7 +143,7 @@ function vehicle(n,x){const v={n,x,lights:false,driver:true,roll:0,bob:0,wave:fa
   for(const q of v.wheels){g.save();g.translate(q[0],q[1]+v.bob/S);g.rotate(v.roll);g.drawImage(IMG[kind+'-wheel'],-q[2]-1,-q[2]-1,q[2]*2+2,q[2]*2+2);g.restore()}
   /* Truck 141's ladder: the top section slides out from under the bottom one */
   if(n==='truck')aerial(0);g.restore();
-  if(v.lights){const f=Math.floor(clock*3)%2,b=bright();g.save();g.globalCompositeOperation='source-over';v.top.forEach((q,j)=>{const [lx,ly]=v.at(q[0],q[1]+4),on=(j+f)%2,c=on?'255,40,40':'60,110,255',rr=95*S;const gr=g.createRadialGradient(lx,ly,2,lx,ly,rr);gr.addColorStop(0,'rgba('+c+','+.75*b+')');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.fillRect(lx-rr,ly-rr,rr*2,rr*2);g.fillStyle='rgb('+c+')';g.globalAlpha=.85;g.beginPath();g.roundRect(lx-15*S,ly-8*S,30*S,11*S,4*S);g.fill();g.globalAlpha=1});g.restore()}};
+  if(v.lights){const f=Math.floor(clock*3)%2,b=bright();g.save();g.globalCompositeOperation='source-over';v.top.forEach((q,j)=>{const [lx,ly]=v.at(q[0],q[1]+4),on=(j+f)%2,c=on?'255,40,40':'255,255,255',rr=(on?95:80)*S; /* red and white: Santaquin's rigs carry no blue */const gr=g.createRadialGradient(lx,ly,2,lx,ly,rr);gr.addColorStop(0,'rgba('+c+','+.75*b+')');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.fillRect(lx-rr,ly-rr,rr*2,rr*2);g.fillStyle='rgb('+c+')';g.globalAlpha=on?.85:1;g.beginPath();g.roundRect(lx-15*S,ly-8*S,30*S,11*S,4*S);g.fill();g.globalAlpha=1});g.restore()}};
  v.go=async(x1,ms,e=ease)=>{const x0=v.x;let last=x0;await run(ms,k=>{v.x=mix(x0,x1,e(k));v.roll+=(v.x-last)/(v.wheels[0][2]*S);v.bob=Math.abs(v.x-last)>.4?Math.abs(Math.sin(clock*13))*2.2*S:0;last=v.x});v.bob=0};
  props.push(v);return v}
 const slow=t=>1-(1-t)*(1-t),fast=t=>t*t;
