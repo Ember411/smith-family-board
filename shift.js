@@ -8,32 +8,32 @@ const hash=(location.hash.match(/^#shift(?:=(\w+))?/)||0),demo=!!hash,still=matc
 const testing=()=>demo||+(B.S.shiftTest||0)>Date.now();
 const EVERY=()=>testing()?[3,6]:[45,100]; /* seconds between jobs in the daytime */
 const NIGHT=[22,6],TONES=[1500,2700]; /* he sleeps between these hours; seconds between night calls */
-const V='3',$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const V='4',$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 /* the TV's browser is an older one without rounded rectangles; without this, drawing stops at the first one */
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const PI=Math.PI,D=PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
 
 /* ---------- the puppet: part = [x,y,w,h in the photo, then x,y,w,h in the picture sheet] ---------- */
-const PART={"head":[395,100,233,315,747,251,98,132],"coat":[323,323,398,577,275,0,167,242],"ual":[252,419,176,285,0,429,74,120],"fal":[251,579,119,379,415,251,50,159],"uar":[611,420,156,284,78,429,66,119],"far":[646,579,130,378,469,251,55,159],"thl":[320,817,193,405,245,251,81,170],"shl":[320,1079,162,421,697,0,68,177],"thr":[509,817,194,405,330,251,81,170],"shr":[529,1079,183,409,74,251,77,172],"coatb":[323,318,385,581,109,0,162,244],"headb":[391,100,237,322,643,251,100,135],"thlb":[325,763,201,461,446,0,84,194],"shlb":[321,1077,158,417,769,0,66,175],"thrb":[502,763,204,459,534,0,86,193],"shrb":[532,1079,166,415,0,251,70,174],"coats":[392,319,250,587,0,0,105,247],"heads":[369,100,265,329,528,251,111,138],"ths":[433,785,164,435,624,0,69,183],"shs":[447,1085,204,409,155,251,86,172]};
-const J={"SL":[362,482],"EL":[309,640],"HL":[316,890],"SR":[674,482],"ER":[718,640],"HR":[716,890],"PL":[425,885],"KL":[405,1150],"FL":[378,1488],"PR":[600,885],"KR":[614,1150],"FR":[640,1478],"NK":[515,372],"HP":[515,885]};
+const J={"SL":[362,482],"EL":[309,640],"HL":[316,890],"SR":[674,482],"ER":[718,640],"HR":[716,890],"PL":[425,885],"KL":[405,1150],"FL":[378,1488],"PR":[600,885],"KR":[614,1150],"FR":[640,1478],"HP":[515,885]};
+/* two sets of gear, each cut from real pictures of the front, back and side */
+const GEAR={"turnout":{"s":{"A":[[483.9,485.3],[474.7,646.3],[527.8,884.2]],"L":[[509.5,884.2],[493.0,1151.4],[482.1,1469.8]]},"p":{"ual":[253,420,161,282,294,427,68,118],"fal":[251,581,118,377,540,252,50,158],"uar":[615,421,151,281,366,427,63,118],"far":[646,581,130,376,594,252,55,158],"coat":[323,323,398,577,180,0,167,242],"head":[395,100,233,315,0,427,98,132],"thl":[320,817,199,405,95,252,84,170],"shl":[320,1079,162,421,558,0,68,177],"thr":[508,817,195,405,183,252,82,170],"shr":[529,1079,183,409,705,0,77,172],"ualb":[255,420,150,282,433,427,63,118],"falb":[251,581,123,375,653,252,52,158],"uarb":[626,421,142,281,500,427,60,118],"farb":[649,581,130,374,709,252,55,157],"coatb":[306,305,418,591,0,0,176,248],"headb":[401,102,227,244,564,427,95,102],"thlb":[325,817,191,405,269,252,80,170],"shlb":[309,1079,168,432,483,0,71,181],"thrb":[505,817,192,405,353,252,81,170],"shrb":[535,1079,169,414,630,0,71,174],"uas":[408,418,161,284,222,427,68,119],"fas":[415,593,178,361,768,252,75,152],"coats":[374,313,304,570,351,0,128,239],"heads":[384,98,275,312,102,427,116,131],"ths":[404,811,217,408,0,252,91,171],"shs":[402,1086,234,399,438,252,98,168]},"nk":[515,372],"eye":[489.5,539,271],"back":"#4a3a22"},"station":{"s":{"A":[[490.3,437.7],[491.2,607.0],[545.2,844.9]],"L":[[515.0,884.2],[494.9,1151.4],[481.1,1462.5]]},"p":{"ual":[268,419,132,283,727,245,55,119],"fal":[271,581,95,375,415,245,40,158],"uar":[635,419,118,283,786,245,50,119],"far":[657,581,105,375,459,245,44,158],"coat":[309,318,415,554,285,0,174,233],"head":[436,96,159,275,129,419,67,116],"thl":[334,817,175,405,0,245,74,170],"shl":[323,1079,152,422,463,0,64,177],"thr":[513,817,174,405,78,245,73,170],"shr":[546,1079,149,411,599,0,63,173],"ualb":[264,419,150,283,0,419,63,119],"falb":[274,581,88,361,575,245,37,152],"uarb":[620,419,139,283,67,419,58,119],"farb":[664,581,94,359,616,245,39,151],"coatb":[307,299,419,573,0,0,176,241],"headb":[437,97,155,237,296,419,65,100],"thlb":[335,817,179,405,155,245,75,170],"shlb":[319,1079,153,418,531,0,64,176],"thrb":[507,817,178,405,234,245,75,170],"shrb":[540,1079,150,407,666,0,63,171],"uas":[421,358,153,305,659,245,64,128],"fas":[441,554,152,374,507,245,64,157],"coats":[397,303,240,569,180,0,101,239],"heads":[435,102,218,254,200,419,92,107],"ths":[425,811,185,408,733,0,78,171],"shs":[419,1086,234,399,313,245,98,168]},"nk":[514,322],"eye":[484,541,204],"back":"#17181d"}};
 const vec=(a,b)=>({l:Math.hypot(b[0]-a[0],b[1]-a[1]),a:Math.atan2(b[1]-a[1],b[0]-a[0])});
-const LIMB={AL:[J.SL,J.EL,J.HL],AR:[J.SR,J.ER,J.HR],LL:[J.PL,J.KL,J.FL],LR:[J.PR,J.KR,J.FR]};
 /* three views of him: f = facing us, b = his back, s = side on. o is where a side-on limb hangs from */
 const limbOf=(q,a,b,o)=>({s:q[0],m:q[1],e:q[2],u:vec(q[0],q[1]),v:vec(q[1],q[2]),a,b,o:o||q[0]});
-const SLEG=[[515,885],[516,1150],[516,1484]],VIEW={
- f:{coat:'coat',head:'head',AL:limbOf(LIMB.AL,'ual','fal'),AR:limbOf(LIMB.AR,'uar','far'),LL:limbOf(LIMB.LL,'thl','shl'),LR:limbOf(LIMB.LR,'thr','shr')},
- b:{coat:'coatb',head:'headb',AL:limbOf(LIMB.AL,'ual','fal'),AR:limbOf(LIMB.AR,'uar','far'),LL:limbOf(LIMB.LL,'thlb','shlb'),LR:limbOf(LIMB.LR,'thrb','shrb')},
- s:{coat:'coats',head:'heads',AL:limbOf(LIMB.AL,'ual','fal',[508,488]),AR:limbOf(LIMB.AL,'ual','fal',[522,488]),LL:limbOf(SLEG,'ths','shs'),LR:limbOf(SLEG,'ths','shs')}};
-const Q=L=>VIEW[man.view][L];
+const AL=[J.SL,J.EL,J.HL],AR=[J.SR,J.ER,J.HR],LL=[J.PL,J.KL,J.FL],LR=[J.PR,J.KR,J.FR];
+for(const k in GEAR){const q=GEAR[k],A=q.s.A,L=q.s.L;q.V={f:{coat:'coat',head:'head',AL:limbOf(AL,'ual','fal'),AR:limbOf(AR,'uar','far'),LL:limbOf(LL,'thl','shl'),LR:limbOf(LR,'thr','shr')},
+ b:{coat:'coatb',head:'headb',AL:limbOf(AL,'ualb','falb'),AR:limbOf(AR,'uarb','farb'),LL:limbOf(LL,'thlb','shlb'),LR:limbOf(LR,'thrb','shrb')},
+ s:{coat:'coats',head:'heads',AL:limbOf(A,'uas','fas',[A[0][0]+14,A[0][1]]),AR:limbOf(A,'uas','fas'),LL:limbOf(L,'ths','shs'),LR:limbOf(L,'ths','shs')}}}
+let G=GEAR.station,worn='station';
+const Q=L=>G.V[man.view][L];
 const TALL=1390,HIP=J.HP;
-let sheet=null,rim=null,dim=null;
 /* white paper edge around a picture, so everything reads as cut out and stuck on */
 function edge(img,w,h,r){const c=document.createElement('canvas');c.width=w+r*2;c.height=h+r*2;const g=c.getContext('2d');
  for(let i=0;i<16;i++)g.drawImage(img,r+Math.cos(i*PI/8)*r,r+Math.sin(i*PI/8)*r,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#fffdf6';g.fillRect(0,0,c.width,c.height);return c}
 const RIM=5;
-function bakeRim(img){const o={};for(const k in PART){const [,,,,sx,sy,w,h]=PART[k],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,sx,sy,w,h,0,0,w,h);o[k]=edge(c,w,h,RIM)}return o}
+function bakeRim(img,PART){const o={};for(const k in PART){const [,,,,sx,sy,w,h]=PART[k],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,sx,sy,w,h,0,0,w,h);o[k]=edge(c,w,h,RIM)}return o}
 /* the far arm and leg are a shade darker when he is side on */
-function bakeDim(img){const o={};for(const k of['ual','fal','ths','shs']){const [,,,,sx,sy,w,h]=PART[k],c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(img,sx,sy,w,h,0,0,w,h);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(18,16,30,.36)';q.fillRect(0,0,w,h);o[k]=c}return o}
+function bakeDim(img,PART){const o={};for(const k of['uas','fas','ths','shs']){const [,,,,sx,sy,w,h]=PART[k],c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(img,sx,sy,w,h,0,0,w,h);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(18,16,30,.36)';q.fillRect(0,0,w,h);o[k]=c}return o}
 
 /* ---------- vehicles, drawn right here ---------- */
 const svg=(w,h,s)=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+s+'</svg>');i.W=w;i.H=h;return i};
@@ -85,7 +85,7 @@ const IMG={
 const VEH={engine:{wheels:[215,838],win:[778,92,96,84],door:870,top:[[725,34],[845,34]],rear:30,head:[950,250]},truck:{wheels:[190,334,1018],win:[958,92,96,84],door:1050,top:[[905,34],[1025,34]],rear:30,piv:[325,84],head:[1130,250]},ambo:{wheels:[170,610],win:[540,122,112,72],door:600,top:[[465,30],[70,30]],rear:16,head:[735,246]}};
 
 /* ---------- stage ---------- */
-const css=document.createElement('style');css.textContent='#shift{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9}#shift[hidden]{display:none}#ffbtn{padding:0;overflow:hidden;width:56px;background:#f3d9a4 url(shift/jeremy.webp?v='+V+') no-repeat;background-size:'+860*.44+'px auto;background-position:'+(6-PART.head[4]*.44)+'px '+(2-PART.head[5]*.44)+'px}';
+const css=document.createElement('style');css.textContent='#shift{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9}#shift[hidden]{display:none}#ffbtn{padding:0;overflow:hidden;width:56px;background:#f3d9a4 url(shift/jeremy-turnout.webp?v='+V+') no-repeat;background-size:'+860*.44+'px auto;background-position:'+(6-GEAR.turnout.p.head[4]*.44)+'px '+(2-GEAR.turnout.p.head[5]*.44)+'px}';
 document.head.appendChild(css);
 const cv=document.createElement('canvas');cv.id='shift';cv.hidden=true;cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
 const g=cv.getContext('2d');let W=0,H=0,S=1,FL=0; /* S: screen pixels per drawing unit; he is 290 units tall */
@@ -114,18 +114,19 @@ function tip(L){const q=Q(L),k=K(),a=q.u.a+man.p[L+'s'],b=q.v.a+man.p[L+'s']+man
  if(L[0]==='A'){const c=Math.cos(man.p.lean),s=Math.sin(man.p.lean);[x,y]=[x*c-y*s,x*s+y*c]}return[man.x+x*k*(man.flip?-1:1),man.y+y*k]}
 const hipUp=()=>603*K(); /* hip height when standing */
 function plant(){let m=0;for(const L of['LL','LR']){const q=Q(L);m=Math.max(m,q.s[1]-HIP[1]+q.u.l*Math.sin(q.u.a+man.p[L+'s'])+q.v.l*Math.sin(q.v.a+man.p[L+'s']+man.p[L+'e']))}man.y=FL-man.lift-m*K()}
-function piece(n,out,far){const p=PART[n],f=p[2]/p[6];if(out){const c=rim[n];g.drawImage(c,p[0]-RIM*f,p[1]-RIM*f,c.width*f,c.height*f)}else if(far)g.drawImage(dim[n],p[0],p[1],p[2],p[3]);else g.drawImage(sheet,p[4],p[5],p[6],p[7],p[0],p[1],p[2],p[3])}
+function piece(n,out,far){const p=G.p[n],f=p[2]/p[6];if(out){const c=G.rim[n];g.drawImage(c,p[0]-RIM*f,p[1]-RIM*f,c.width*f,c.height*f)}else if(far)g.drawImage(G.dim[n],p[0],p[1],p[2],p[3]);else g.drawImage(G.img,p[4],p[5],p[6],p[7],p[0],p[1],p[2],p[3])}
 function limb(L,out,far){const q=Q(L);g.save();g.translate(...q.o);g.rotate(man.p[L+'s']);if(L[0]==='L'&&man.len[L]!==1)g.scale(1,man.len[L]);g.translate(-q.s[0],-q.s[1]);g.save();g.translate(...q.m);g.rotate(man.p[L+'e']);g.translate(-q.m[0],-q.m[1]);piece(q.b,out,far);g.restore();piece(q.a,out,far);g.restore()}
 /* turn him to a view, like flipping a paper puppet round on its stick */
 function face(v,dir=1){const f=v==='s'&&dir<0;if(man.view===v&&man.flip===f)return;man.view=v;man.flip=f;man.turn=0;man.snap=true;man.len.LL=man.len.LR=1}
-function figure(bust){const k=K(),v=VIEW[man.view],side=man.view==='s',tn=bust?1:.2+.8*ease(clamp(man.turn,0,1));g.save();g.translate(man.x,man.y);g.rotate(man.rot);g.scale(k*tn*(man.flip?-1:1),k);g.translate(-HIP[0],-HIP[1]);
+function figure(bust){const k=K(),v=G.V[man.view],side=man.view==='s',tn=bust?1:.2+.8*ease(clamp(man.turn,0,1));g.save();g.translate(man.x,man.y);g.rotate(man.rot);g.scale(k*tn*(man.flip?-1:1),k);g.translate(-HIP[0],-HIP[1]);
  const upper=fn=>{g.save();g.translate(...HIP);g.rotate(man.p.lean);g.translate(-HIP[0],-HIP[1]);fn();g.restore()};
- const head=out=>{g.save();g.translate(...J.NK);g.rotate(man.p.head);g.translate(-J.NK[0],-J.NK[1]);piece(v.head,out);if(!out&&man.view==='f'&&!man.mask&&(clock%4.3<.14||clock%11<.12)){for(const x of[489.5,539]){g.fillStyle='#b9806a';g.beginPath();g.ellipse(x,271,12.5,7,0,0,7);g.fill();g.strokeStyle='#4a2c22';g.lineWidth=2.6;g.beginPath();g.arc(x,265,12,.55,2.6);g.stroke()}}if(!out&&man.mask){g.fillStyle='#27356b';g.beginPath();g.roundRect(448,252,132,40,18);g.fill();g.strokeStyle='#8fa0dd';g.lineWidth=4;g.beginPath();g.arc(485,268,11,.3,2.8);g.moveTo(557,271);g.arc(546,268,11,.3,2.8);g.stroke()}g.restore()};
+ const head=out=>{g.save();g.translate(...G.nk);g.rotate(man.p.head);g.translate(-G.nk[0],-G.nk[1]);piece(v.head,out);const ex=G.eye[0]-489.5,ey=G.eye[2]-271;if(!out&&man.view==='f'&&!man.mask&&(clock%4.3<.14||clock%11<.12)){for(const x of[G.eye[0],G.eye[1]]){g.fillStyle='#b9806a';g.beginPath();g.ellipse(x,G.eye[2],12.5,7,0,0,7);g.fill();g.strokeStyle='#4a2c22';g.lineWidth=2.6;g.beginPath();g.arc(x,G.eye[2]-6,12,.55,2.6);g.stroke()}}if(!out&&man.mask){g.fillStyle='#27356b';g.beginPath();g.roundRect(448+ex,252+ey,132,40,18);g.fill();g.strokeStyle='#8fa0dd';g.lineWidth=4;g.beginPath();g.arc(485+ex,268+ey,11,.3,2.8);g.moveTo(557+ex,271+ey);g.arc(546+ex,268+ey,11,.3,2.8);g.stroke()}g.restore()};
  for(const out of[1,0]){
   if(side)upper(()=>limb('AL',out,1));
   if(!bust){limb('LL',out,side);limb('LR',out)}
-  upper(()=>{if(!out&&man.view==='f'){g.fillStyle='#4a3a22';g.beginPath();g.ellipse(515,372,60,42,0,0,7);g.fill()}
-   head(out);piece(v.coat,out);if(!side)limb('AL',out);limb('AR',out)})}
+  upper(()=>{if(!out&&man.view==='f'){g.fillStyle=G.back;g.beginPath();g.ellipse(G.nk[0],G.nk[1],G===GEAR.station?52:60,G===GEAR.station?26:42,0,0,7);g.fill()}
+   const bk=man.view==='b'; /* from behind, his arms are on the far side of his coat */
+   if(bk){limb('AL',out);limb('AR',out)}head(out);piece(v.coat,out);if(!bk){if(!side)limb('AL',out);limb('AR',out)}})}
  g.restore()}
 /* what his body does in each mode; it eases toward these every frame */
 const MODE={
@@ -191,6 +192,11 @@ const HI=['Tones dropped. Gotta go!','Who’s cooking at the station tonight?','
 let said=[];const line=()=>{if(!said.length)said=[...HI].sort(()=>Math.random()-.5);return said.pop()};
 const off=async()=>{if(man.show&&man.x>-90*S&&man.x<W+90*S)await walk(man.x<W/2?-110*S:W+110*S,1.7);man.show=false};
 
+/* turnouts go on for fire calls and ladder work; around the station, and on the ambulance, he is in uniform.
+   He only ever changes out of sight. S.shiftFit can hold him to one or the other */
+const CALL=new Set(['fire','ladder','climb']);
+const wear=j=>{const f=B.S.shiftFit,k=f==='turnout'||f==='station'?f:CALL.has(j)?'turnout':'station';if(GEAR[k].rim){worn=k;G=GEAR[k];man.snap=true}};
+const doJob=async j=>{const f=B.S.shiftFit;if(!man.show)wear(j);else if(!f&&(CALL.has(j)?'turnout':'station')!==worn){await off();wear(j)}await JOB[j].go()};
 const JOB={
  fire:{name:'🚒 Put out a fire',async go(){
   await off();const b=box('#board .mgrid',{x:W*.05,y:H*.4,w:W*.6,h:H*.4,b:H*.8,r:W*.65});
@@ -267,8 +273,8 @@ const JOB={
 
  wash:{name:'🧽 Wash the engine',async go(){
   await off();const v=await arrive('engine',W*.5-540*S,false);await getOut(v);man.z=6;await talk('She’s a little dusty.',1400);
-  const sp=put(7,()=>{const [x,y]=tip('AR');g.fillStyle='#f6c945';g.strokeStyle='#fffdf6';g.lineWidth=4*S;g.beginPath();g.roundRect(x-20*S,y-14*S,40*S,28*S,8*S);g.stroke();g.fill()});
-  for(const q of[720,470,240]){await walk(v.at(q,0)[0],1.1);set('free');face('b');man.pose({ALs:.25,LLs:.1,LRs:-.1});const cx=man.x+70*S,cy=FL-235*S;await run(3000,k=>{reach('AR',cx+Math.cos(k*26)*56*S,cy+Math.sin(k*26)*42*S,-1);man.to.lean=Math.sin(k*26)*.04;if(Math.random()<.55)bit({x:cx+R(-80,80)*S,y:cy+R(-60,60)*S,vx:R(-12,12),vy:R(-45,-8),r:R(4,13)*S,d:1.7,bub:1})})}
+  const sp=put(5.9,()=>{const [x,y]=tip('AR');g.fillStyle='#f6c945';g.strokeStyle='#fffdf6';g.lineWidth=4*S;g.beginPath();g.roundRect(x-20*S,y-14*S,40*S,28*S,8*S);g.stroke();g.fill()});
+  for(const q of[720,470,240]){await walk(v.at(q,0)[0],1.1);set('free');face('b');man.pose({ALs:.25,LLs:.1,LRs:-.1});const cx=man.x+92*S,cy=FL-235*S;await run(3000,k=>{reach('AR',cx+Math.cos(k*26)*40*S,cy+Math.sin(k*26)*42*S,-1);man.to.lean=Math.sin(k*26)*.04;if(Math.random()<.55)bit({x:cx+R(-80,80)*S,y:cy+R(-60,60)*S,vx:R(-12,12),vy:R(-45,-8),r:R(4,13)*S,d:1.7,bub:1})})}
   drop(sp);set('idle');for(let i=0;i<22;i++)bit({x:v.x+R(60,960)*S,y:FL-R(120,330)*S,r:R(8,18)*S,c:'#fffbe0',d:R(.8,2),star:1});await talk('Look at that shine!',1900);await getIn(v);await leave(v)}},
 
  jacks:{name:'💪 Work out',async go(){if(!man.show){stand(-110*S)}await walk(W*R(.25,.6),1);await talk('Station workout. Join me!',1500);set('jacks');let n=0;await run(10800,k=>{const c=Math.floor(k*10.8*6.4/(2*PI))+1;if(c!==n){n=c;man.say=String(n);man.sayT=1}});man.say='';set('idle');man.lift=0;await talk('Whew! Who wants pancakes?',2200)}},
@@ -277,7 +283,7 @@ const JOB={
   let sip=0;const c=put(6,()=>{const [x,y]=tip('AR');g.save();g.translate(x-3*S,y-2*S);g.rotate(-sip*1.05);
    const bottle=()=>{g.beginPath();g.roundRect(-12*S,-34*S,24*S,52*S,7*S);g.roundRect(-6*S,-45*S,12*S,14*S,3*S)};
    g.strokeStyle='#fffdf6';g.lineWidth=6*S;bottle();g.stroke();g.fillStyle='#d9f1fb';bottle();g.fill();g.fillStyle='#5db7e4';g.beginPath();g.roundRect(-10*S,-20*S,20*S,36*S,5*S);g.fill();g.fillStyle='#2359a8';g.fillRect(-12*S,-12*S,24*S,14*S);g.fillStyle='#fff';g.fillRect(-12*S,-7*S,24*S,3*S);if(sip<.3){g.fillStyle='#d3202b';g.beginPath();g.roundRect(-7*S,-49*S,14*S,8*S,2*S);g.fill()}g.restore()});
-  MODE.cup=t=>{MODE.idle(t);const s=sip=ease(clamp(Math.sin(t*.9)*2.4-1,0,1));reach('AR',man.x+mix(66,47,s)*S,man.y-mix(72,93,s)*S,1);man.to.head=s*-.1};set('cup');await wait(3600);man.say=pick(['Hydrate!','Hydrate, people!','Water break! Hydrate!']);await wait(3400);man.say='';await wait(4600);drop(c);set('idle')}},
+  MODE.cup=t=>{MODE.idle(t);const s=sip=ease(clamp(Math.sin(t*.9)*2.4-1,0,1));reach('AR',man.x+mix(66,47,s)*S,man.y-mix(72,G===GEAR.station?106:93,s)*S,1);man.to.head=s*-.1};set('cup');await wait(3600);man.say=pick(['Hydrate!','Hydrate, people!','Water break! Hydrate!']);await wait(3400);man.say='';await wait(4600);drop(c);set('idle')}},
 
  nap:{name:'😴 Night shift nap',async go(ms=16000){await off();const cx=W*.5,y=FL-84*S;
   const cot=put(4,()=>{g.lineCap='round';for(const [w,c] of[[15,'#fffdf6'],[9,'#6b4a26']]){g.strokeStyle=c;g.lineWidth=w*S;g.beginPath();for(const q of[-1,1]){g.moveTo(cx+q*160*S-30*S,FL-4*S);g.lineTo(cx+q*160*S+30*S,y+18*S);g.moveTo(cx+q*160*S+30*S,FL-4*S);g.lineTo(cx+q*160*S-30*S,y+18*S)}g.stroke()}g.fillStyle='#fffdf6';g.beginPath();g.roundRect(cx-204*S,y+6*S,408*S,26*S,11*S);g.fill();g.fillStyle='#4c6b3f';g.beginPath();g.roundRect(cx-200*S,y+10*S,400*S,18*S,8*S);g.fill();g.fillStyle='#f6f8fb';g.beginPath();g.roundRect(cx-196*S,y-26*S,96*S,38*S,17*S);g.fill()});
@@ -309,26 +315,27 @@ const asleep=()=>{const h=new Date().getHours();return h>=NIGHT[0]||h<NIGHT[1]};
 function reset(){gen++;steps.clear();props=[];bits=[];man.say='';man.carry='';man.mask=false;man.rot=0;man.plant=true;man.quick=12;man.lift=0;set('idle');man.z=5}
 let bag=[],next=null;
 async function shift(first){const q=gen;
- try{await wait(400);if(next){const j=next;next=null;await JOB[j].go()}
-  else if(first&&!testing()){stand(-110*S);await walk(W*.2,1);set('wave');await talk('On shift. I’ve got the board!',2600);set('idle')}
+ try{await wait(400);if(next){const j=next;next=null;await doJob(j)}
+  else if(first&&!testing()){wear('');stand(-110*S);await walk(W*.2,1);set('wave');await talk('On shift. I’ve got the board!',2600);set('idle')}
   for(;;){
-   if(asleep()&&!testing()){await JOB.nap.go(R(...TONES)*1000);await JOB[pick(['pole','fire','ambulance'])].go();continue}
-   const end=clock+R(...EVERY());if(!man.show){const l=Math.random()<.5;stand(l?-110*S:W+110*S);await walk(W*(l?R(.1,.4):R(.6,.9)),1)}
+   if(asleep()&&!testing()){await off();wear('nap');await JOB.nap.go(R(...TONES)*1000);await doJob(pick(['pole','fire','ambulance']));continue}
+   const end=clock+R(...EVERY());if(!man.show){wear('');const l=Math.random()<.5;stand(l?-110*S:W+110*S);await walk(W*(l?R(.1,.4):R(.6,.9)),1)}
    while(clock<end){const k=Math.random();if(k<.35)await walk(clamp(W*R(.08,.92),90*S,W-90*S),R(.6,1.1));else if(k<.6){set('wave');await talk(line());set('idle')}else if(k<.7){set('salute');await wait(2200);set('idle')}await wait(R(1200,2600));set('look');await wait(R(4000,9000));set('idle')}
-   if(!bag.length)bag=Object.keys(JOB).filter(j=>testing()||j!=='nap').sort(()=>Math.random()-.5);await JOB[bag.pop()].go()}
+   if(!bag.length)bag=Object.keys(JOB).filter(j=>testing()||j!=='nap').sort(()=>Math.random()-.5);await doJob(bag.pop())}
  }catch(e){if(e!==STOP){console.warn('dropped the hose',e);if(q===gen){reset();man.show=false;setTimeout(()=>q+1===gen&&shift(),20000)}}}}
-function sync(){const w=!!(want()&&sheet);if(w===!cv.hidden)return;
+function sync(){const w=!!(want()&&GEAR.station.rim&&GEAR.turnout.rim);if(w===!cv.hidden)return;
  if(w){cv.hidden=false;size();reset();man.show=false;last=performance.now();
-  if(still){stand(W*.12);man.p={...REST};step(.03);return}
+  if(still){wear('');stand(W*.12);man.p={...REST};step(.03);return}
   raf=requestAnimationFrame(frame);shift(true)}
  else{cancelAnimationFrame(raf);reset();cv.hidden=true}
  B.render()}
 function start(j){if(cv.hidden||still)return;next=j;reset();man.show=false;shift()}
 window.shiftOn=()=>onShift()&&!dinerOn();
-window.ShiftDad={blink:()=>clock%4.3<.14||clock%11<.12,start,step,man,jobs:Object.keys(JOB)};
+window.ShiftDad={get worn(){return worn},blink:()=>clock%4.3<.14||clock%11<.12,start,step,man,jobs:Object.keys(JOB)};
 document.addEventListener('click',e=>{if(!e.target.closest('#ffbtn'))return;const o=Date.now()>rest;
- B.open('<h2>On shift</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick a job, or let him find his own work.':'He’s on a break.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-ffjob="'+k+'">'+j.name+'</button>').join('')+'</div>':'')+'<div class="acts"><button type="button" class="btn" id="ffcl">Close</button><button type="button" class="btn pri" id="ffoff">'+(o?'Take an hour off':'Back to work')+'</button></div>');
+ B.open('<h2>On shift</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick a job, or let him find his own work.':'He’s on a break.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-ffjob="'+k+'">'+j.name+'</button>').join('')+'</div>':'')+'<p style="margin:14px 0 6px;font-weight:800">What he wears</p><div class="chips">'+[['','Fits the job'],['station','Station uniform'],['turnout','Turnouts']].map(f=>'<button type="button" class="chip'+((B.S.shiftFit||'')===f[0]?' on':'')+'" style="--c:#a3262b" data-ffit="'+f[0]+'">'+f[1]+'</button>').join('')+'</div><div class="acts"><button type="button" class="btn" id="ffcl">Close</button><button type="button" class="btn pri" id="ffoff">'+(o?'Take an hour off':'Back to work')+'</button></div>');
  $('ffcl').onclick=B.close;$('ffoff').onclick=()=>{rest=o?Date.now()+3600e3:0;B.close();sync()};
+ $('modal').querySelectorAll('[data-ffit]').forEach(x=>x.onclick=()=>{B.S.shiftFit=x.dataset.ffit;B.save();$('modal').querySelectorAll('[data-ffit]').forEach(y=>y.classList.toggle('on',y===x))});
  $('modal').querySelectorAll('[data-ffjob]').forEach(x=>x.onclick=()=>{B.close();start(x.dataset.ffjob)})});
-const im=new Image();im.onload=()=>{sheet=im;rim=bakeRim(im);dim=bakeDim(im);if(hash[1]&&JOB[hash[1]])next=hash[1];sync();setInterval(sync,2000)};im.src='shift/jeremy.webp?v='+V;
+for(const k in GEAR){const im=new Image();im.onload=()=>{const q=GEAR[k];q.img=im;q.dim=bakeDim(im,q.p);q.rim=bakeRim(im,q.p);if(GEAR.station.rim&&GEAR.turnout.rim){if(hash[1]&&JOB[hash[1]])next=hash[1];sync();setInterval(sync,2000)}};im.src='shift/jeremy-'+k+'.webp?v='+V}
 })();
