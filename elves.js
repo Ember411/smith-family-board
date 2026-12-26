@@ -65,7 +65,6 @@ const css=document.createElement('style');css.textContent=`
 .e-bulb{animation:e-blink 1.2s steps(1) infinite}@keyframes e-blink{0%,100%{opacity:1}50%{opacity:.3}}
 .e-disco{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.6;animation:e-hue 2.4s linear infinite;background:radial-gradient(circle at 20% 30%,#ff5ea8,transparent 32%),radial-gradient(circle at 75% 22%,#4fd0ff,transparent 34%),radial-gradient(circle at 48% 78%,#ffe14d,transparent 36%),radial-gradient(circle at 88% 82%,#7dff8a,transparent 30%)}
 @keyframes e-hue{to{filter:hue-rotate(360deg)}}
-#elfbtn{padding:0;overflow:hidden;width:56px;background:#c9e4c6 url(elves/a-body.webp?v=${V}) 48% 13%/118px auto no-repeat}
 .e-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.e-menu .btn{white-space:normal;text-transform:none;letter-spacing:0;font-size:16px;min-height:52px;text-align:left}
 @media (prefers-reduced-motion:reduce){.elf .bob,.elf .ll,.elf .lr,.elf .arm,.e-tp,.e-bulb,.e-disco{animation:none !important}}`;
 document.head.appendChild(css);
