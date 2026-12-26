@@ -111,13 +111,11 @@ const a=new Elf('a',.5427,[.052,.286]),b=new Elf('b',.5175,[.956,.419]);
 /* repaint whatever is currently pranked; the board redraws itself often, so this runs after every redraw */
 const put=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
 const NAMES=['Jingles','Cocoa','Tinsel','Peppermint','Figgy','Gumdrop','Snowball','Sprinkles','Nutmeg','Twinkle'];
-const JOBS=['Eat cookies','Feed reindeer','Sweep up glitter','Lick the spoons','Wrap the dog'];
 window.elfPaint=()=>{
  if(P.days)document.querySelectorAll('#board .cell').forEach((c,i)=>{if(!P.days.has(i))return;c.classList.add('xm');c.classList.toggle('gr',(i+Math.floor(i/7))%2===1);put(c.querySelector('.dn'),'25')});
  if(P.head)document.querySelectorAll('.wkhd span').forEach(s=>put(s,'XMAS'));
  if(P.date){put($('dow'),'CHRISTMAS… AGAIN');put($('date'),'December 25')}
- if(P.names)document.querySelectorAll('#people .pill[data-m]').forEach((p,i)=>{if(i<P.names)put(p.lastElementChild,NAMES[i%NAMES.length])});
- if(P.jobs)document.querySelectorAll('#jobcard .jt b').forEach((e,i)=>{if(i<P.jobs)put(e,JOBS[i%JOBS.length])});
+ if(P.names)document.querySelectorAll('#people .pill[data-m]').forEach((p,i)=>{if(i<P.names)put(p.querySelector('.nm'),NAMES[i%NAMES.length])});
  if(P.tick)put(document.querySelector('#tk span'),P.tick);
  if(P.clock)put($('clock'),P.clock);
 };
@@ -171,11 +169,6 @@ const PR={
   const ps=[...document.querySelectorAll('#people .pill[data-m]')].map(rect).filter(r=>r.x+r.w/2<vw()),y0=ps[0].b+a.h*.86;P.names=0;b.say('They need better names.');await a.fly(ps[0].x,y0,1200);b.hush();a.prop('🏷️',.22);
   for(let i=0;i<ps.length;i++){await a.hop(ps[i].x+ps[i].w/2,y0,420);P.names=i+1;elfPaint()}
   P.names=99;elfPaint();a.prop('');await a.fly(vw()*.4,floor(),1200);a.cls('fly',false);a.cls('wave');a.say('Hello, '+pick(NAMES.slice(0,6))+'!');await wait(3000);a.hush();a.cls('wave',false);await linger(STAY)}},
-
- jobs:{name:'🍪 Rewrite the chore chart',at:'jobcard',async go(){
-  const js=[...document.querySelectorAll('#jobcard .jr')].map(rect);P.jobs=0;a.say('These chores are no fun at all.');await b.fly(js[0].x,js[0].y+b.h*.6,1200);a.hush();b.prop('✏️',.2);
-  for(let i=0;i<js.length;i++){await b.hop(js[i].x+js[i].w*.35,Math.min(js[i].y+b.h*.7,floor()),480);await wait(260);P.jobs=i+1;elfPaint()}
-  b.prop('');await b.fly(rect($('jobcard')).x-b.w*.4,floor(),900);b.cls('fly',false);b.dir(1);b.say('Much better.');a.cls('giggle');await wait(3000);b.hush();a.cls('giggle',false);await linger(STAY)}},
 
  flip:{name:'🙃 Turn the calendar upside down',at:'board',async go(){
   const bd=$('board'),r=rect(bd);a.say('Is this thing crooked?');await b.go(r.x+r.w*.72,floor());await a.go(r.x+r.w*.2,floor());a.hush();
@@ -254,7 +247,7 @@ const avail=k=>{const p=PR[k];return(!p.cal||document.querySelector('#board .cel
 const busy=()=>document.hidden||$('scrim').classList.contains('open')||document.querySelector('.pe')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
 
 /* anyone left dangling after an interruption slides down to the floor */
-const land=()=>Promise.all([a,b].map(async e=>{const f=floor();if(Math.abs(e.y-f)<9||(!phone()&&Math.abs(e.y-rect($('jobcard')).y-4)<9))return;await e.fly(e.x,f,900);e.cls('fly',false)}));
+const land=()=>Promise.all([a,b].map(async e=>{const f=floor();if(Math.abs(e.y-f)<9)return;await e.fly(e.x,f,900);e.cls('fly',false)}));
 
 async function play(k,byHand){
  const p=PR[k];stop();
@@ -284,10 +277,9 @@ async function linger(sec){const end=performance.now()+sec*1000;
  await wait(Math.max(0,end-performance.now()))}
 async function stroll(){
   await wait(R(2500,6000));if(busy())return;size();
-  const e=pick([a,b]),o=e===a?b:a,f=floor(),m=e.w*.6,j=rect($('jobcard')),k=Math.random();
+  const e=pick([a,b]),o=e===a?b:a,f=floor(),m=e.w*.6,k=Math.random();
   let x=R(m,vw()-m);if(Math.abs(x-o.x)<e.w*1.1&&Math.abs(o.y-f)<9)x=x<vw()/2?x+e.w*1.4:x-e.w*1.4;
-  if(k<.5||phone())await e.go(x,f);
-  else if(k<.68)await e.go(R(j.x+m,j.r-m),j.y+4);
+  if(k<.68||phone())await e.go(x,f);
   else if(k<.84){await e.fly(x,-10,1500);await e.fly(x,e.h*R(1.1,1.7),1300);e.cls('wave');{const t=line();await e.talk(t,readMs(t))};e.cls('wave',false);await wait(1500);await e.fly(x,f,1500);e.cls('fly',false)}
   else{await e.hop(e.x,e.y);await e.hop(e.x,e.y)}
   if(Math.random()<.55){e.cls(pick(['wave','giggle']));{const t=Math.random()<.2?sleeps():line();await e.talk(t,readMs(t))};e.cls('wave giggle',false)}
