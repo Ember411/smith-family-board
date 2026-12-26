@@ -1,6 +1,6 @@
 /* Firefighter Dad: Jeremy as a jointed paper puppet who works on the board whenever the calendar says he is on shift.
    Everything is painted on one see-through canvas on top. Nothing here saves anything, and taps go straight through.
-   Preview any time: add #shift to the address, or #shift=fire, ladder, ambulance, climb, pole, wash, jacks, coffee, nap */
+   Preview any time: add #shift to the address, or #shift=fire, ladder, ambulance, climb, pole, wash, jacks, water, nap */
 (()=>{
 const B=window.Board;if(!B)return;
 const hash=(location.hash.match(/^#shift(?:=(\w+))?/)||0),demo=!!hash,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -8,13 +8,13 @@ const hash=(location.hash.match(/^#shift(?:=(\w+))?/)||0),demo=!!hash,still=matc
 const testing=()=>demo||+(B.S.shiftTest||0)>Date.now();
 const EVERY=()=>testing()?[3,6]:[45,100]; /* seconds between jobs in the daytime */
 const NIGHT=[22,6],TONES=[1500,2700]; /* he sleeps between these hours; seconds between night calls */
-const V='2',$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const V='3',$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 /* the TV's browser is an older one without rounded rectangles; without this, drawing stops at the first one */
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const PI=Math.PI,D=PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
 
 /* ---------- the puppet: part = [x,y,w,h in the photo, then x,y,w,h in the picture sheet] ---------- */
-const PART={"head":[396,101,223,319,746,253,94,134],"coat":[332,329,372,581,267,0,156,244],"ual":[248,422,148,284,0,431,62,119],"fal":[243,575,133,399,412,253,56,168],"uar":[642,422,129,278,66,431,54,117],"far":[658,581,128,383,472,253,54,161],"shl":[323,1077,157,422,678,0,66,177],"thl":[329,815,191,409,74,253,80,172],"shr":[532,1079,181,410,158,253,76,172],"thr":[514,815,190,407,328,253,80,171],"coatb":[332,318,367,592,0,0,154,249],"headb":[391,97,232,325,645,253,97,136],"thlb":[325,763,201,461,427,0,84,194],"shlb":[321,1077,158,417,748,0,66,175],"thrb":[502,763,204,459,515,0,86,193],"shrb":[532,1079,166,415,0,253,70,174],"coats":[392,319,250,587,158,0,105,247],"heads":[369,100,265,329,530,253,111,138],"ths":[433,785,164,435,605,0,69,183],"shs":[447,1085,204,409,238,253,86,172]};
+const PART={"head":[395,100,233,315,747,251,98,132],"coat":[323,323,398,577,275,0,167,242],"ual":[252,419,176,285,0,429,74,120],"fal":[251,579,119,379,415,251,50,159],"uar":[611,420,156,284,78,429,66,119],"far":[646,579,130,378,469,251,55,159],"thl":[320,817,193,405,245,251,81,170],"shl":[320,1079,162,421,697,0,68,177],"thr":[509,817,194,405,330,251,81,170],"shr":[529,1079,183,409,74,251,77,172],"coatb":[323,318,385,581,109,0,162,244],"headb":[391,100,237,322,643,251,100,135],"thlb":[325,763,201,461,446,0,84,194],"shlb":[321,1077,158,417,769,0,66,175],"thrb":[502,763,204,459,534,0,86,193],"shrb":[532,1079,166,415,0,251,70,174],"coats":[392,319,250,587,0,0,105,247],"heads":[369,100,265,329,528,251,111,138],"ths":[433,785,164,435,624,0,69,183],"shs":[447,1085,204,409,155,251,86,172]};
 const J={"SL":[362,482],"EL":[309,640],"HL":[316,890],"SR":[674,482],"ER":[718,640],"HR":[716,890],"PL":[425,885],"KL":[405,1150],"FL":[378,1488],"PR":[600,885],"KR":[614,1150],"FR":[640,1478],"NK":[515,372],"HP":[515,885]};
 const vec=(a,b)=>({l:Math.hypot(b[0]-a[0],b[1]-a[1]),a:Math.atan2(b[1]-a[1],b[0]-a[0])});
 const LIMB={AL:[J.SL,J.EL,J.HL],AR:[J.SR,J.ER,J.HR],LL:[J.PL,J.KL,J.FL],LR:[J.PR,J.KR,J.FR]};
@@ -100,12 +100,12 @@ let props=[];const put=(z,draw,o={})=>{const p={z,draw,...o};props.push(p);retur
 
 /* ---------- him ---------- */
 const REST={lean:0,head:0,ALs:0,ALe:0,ARs:0,ARe:0,LLs:0,LLe:0,LRs:0,LRe:0};
-const man={x:0,y:0,lift:0,rot:0,k:1,show:true,p:{...REST},to:{...REST},mode:'idle',t:0,dir:1,say:'',sayT:0,z:5,quick:12,plant:true,view:'f',flip:false,turn:1,
+const man={x:0,y:0,lift:0,rot:0,k:1,show:true,p:{...REST},to:{...REST},mode:'idle',t:0,dir:1,say:'',sayT:0,z:5,quick:12,plant:true,view:'f',flip:false,turn:1,len:{LL:1,LR:1},
  pose(o){Object.assign(this.to,REST,o)}};
 const K=()=>S*290/TALL*man.k;
 const norm=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 /* bend an arm or leg so its end lands on a screen point */
-function reach(L,px,py,bend,now){const q=Q(L),k=K();let x=(px-man.x)/k*(man.flip?-1:1),y=(py-man.y)/k;if(L[0]==='A'){const c=Math.cos(-man.p.lean),s=Math.sin(-man.p.lean);[x,y]=[x*c-y*s,x*s+y*c]}x+=HIP[0]+q.s[0]-q.o[0];y+=HIP[1]+q.s[1]-q.o[1];
+function reach(L,px,py,bend,now){const q=Q(L),k=K();let x=(px-man.x)/k*(man.flip?-1:1),y=(py-man.y)/k;if(L[0]==='L'&&man.view==='b'){x+=HIP[0]-q.o[0];y+=HIP[1]-q.o[1];const full=q.u.l+q.v.l,d=Math.hypot(x,y),e=(1-clamp(d/full,.6,1))*.5*bend;man.len[L]=clamp(d/full,.6,1.02);man.to[L+'s']=norm(Math.atan2(y,x)-Math.atan2(q.e[1]-q.s[1],q.e[0]-q.s[0]))+e*.5;man.to[L+'e']=-e;if(now){man.p[L+'s']=man.to[L+'s'];man.p[L+'e']=-e}return}if(L[0]==='A'){const c=Math.cos(-man.p.lean),s=Math.sin(-man.p.lean);[x,y]=[x*c-y*s,x*s+y*c]}x+=HIP[0]+q.s[0]-q.o[0];y+=HIP[1]+q.s[1]-q.o[1];
  const d=clamp(Math.hypot(x-q.s[0],y-q.s[1]),Math.abs(q.u.l-q.v.l)+6,q.u.l+q.v.l-2),base=Math.atan2(y-q.s[1],x-q.s[0]),
  a=base+bend*Math.acos(clamp((q.u.l**2+d*d-q.v.l**2)/(2*q.u.l*d),-1,1)),ex=q.s[0]+q.u.l*Math.cos(a),ey=q.s[1]+q.u.l*Math.sin(a),
  b=Math.atan2(q.s[1]+d*Math.sin(base)-ey,q.s[0]+d*Math.cos(base)-ex),s=norm(a-q.u.a),e=norm(b-q.v.a-s);man.to[L+'s']=s;man.to[L+'e']=e;if(now){man.p[L+'s']=s;man.p[L+'e']=e}}
@@ -115,12 +115,12 @@ function tip(L){const q=Q(L),k=K(),a=q.u.a+man.p[L+'s'],b=q.v.a+man.p[L+'s']+man
 const hipUp=()=>603*K(); /* hip height when standing */
 function plant(){let m=0;for(const L of['LL','LR']){const q=Q(L);m=Math.max(m,q.s[1]-HIP[1]+q.u.l*Math.sin(q.u.a+man.p[L+'s'])+q.v.l*Math.sin(q.v.a+man.p[L+'s']+man.p[L+'e']))}man.y=FL-man.lift-m*K()}
 function piece(n,out,far){const p=PART[n],f=p[2]/p[6];if(out){const c=rim[n];g.drawImage(c,p[0]-RIM*f,p[1]-RIM*f,c.width*f,c.height*f)}else if(far)g.drawImage(dim[n],p[0],p[1],p[2],p[3]);else g.drawImage(sheet,p[4],p[5],p[6],p[7],p[0],p[1],p[2],p[3])}
-function limb(L,out,far){const q=Q(L);g.save();g.translate(...q.o);g.rotate(man.p[L+'s']);g.translate(-q.s[0],-q.s[1]);g.save();g.translate(...q.m);g.rotate(man.p[L+'e']);g.translate(-q.m[0],-q.m[1]);piece(q.b,out,far);g.restore();piece(q.a,out,far);g.restore()}
+function limb(L,out,far){const q=Q(L);g.save();g.translate(...q.o);g.rotate(man.p[L+'s']);if(L[0]==='L'&&man.len[L]!==1)g.scale(1,man.len[L]);g.translate(-q.s[0],-q.s[1]);g.save();g.translate(...q.m);g.rotate(man.p[L+'e']);g.translate(-q.m[0],-q.m[1]);piece(q.b,out,far);g.restore();piece(q.a,out,far);g.restore()}
 /* turn him to a view, like flipping a paper puppet round on its stick */
-function face(v,dir=1){const f=v==='s'&&dir<0;if(man.view===v&&man.flip===f)return;man.view=v;man.flip=f;man.turn=0;man.snap=true}
+function face(v,dir=1){const f=v==='s'&&dir<0;if(man.view===v&&man.flip===f)return;man.view=v;man.flip=f;man.turn=0;man.snap=true;man.len.LL=man.len.LR=1}
 function figure(bust){const k=K(),v=VIEW[man.view],side=man.view==='s',tn=bust?1:.2+.8*ease(clamp(man.turn,0,1));g.save();g.translate(man.x,man.y);g.rotate(man.rot);g.scale(k*tn*(man.flip?-1:1),k);g.translate(-HIP[0],-HIP[1]);
  const upper=fn=>{g.save();g.translate(...HIP);g.rotate(man.p.lean);g.translate(-HIP[0],-HIP[1]);fn();g.restore()};
- const head=out=>{g.save();g.translate(...J.NK);g.rotate(man.p.head);g.translate(-J.NK[0],-J.NK[1]);piece(v.head,out);if(!out&&man.mask){g.fillStyle='#27356b';g.beginPath();g.roundRect(448,252,132,40,18);g.fill();g.strokeStyle='#8fa0dd';g.lineWidth=4;g.beginPath();g.arc(485,268,11,.3,2.8);g.moveTo(557,271);g.arc(546,268,11,.3,2.8);g.stroke()}g.restore()};
+ const head=out=>{g.save();g.translate(...J.NK);g.rotate(man.p.head);g.translate(-J.NK[0],-J.NK[1]);piece(v.head,out);if(!out&&man.view==='f'&&!man.mask&&(clock%4.3<.14||clock%11<.12)){for(const x of[489.5,539]){g.fillStyle='#b9806a';g.beginPath();g.ellipse(x,271,12.5,7,0,0,7);g.fill();g.strokeStyle='#4a2c22';g.lineWidth=2.6;g.beginPath();g.arc(x,265,12,.55,2.6);g.stroke()}}if(!out&&man.mask){g.fillStyle='#27356b';g.beginPath();g.roundRect(448,252,132,40,18);g.fill();g.strokeStyle='#8fa0dd';g.lineWidth=4;g.beginPath();g.arc(485,268,11,.3,2.8);g.moveTo(557,271);g.arc(546,268,11,.3,2.8);g.stroke()}g.restore()};
  for(const out of[1,0]){
   if(side)upper(()=>limb('AL',out,1));
   if(!bust){limb('LL',out,side);limb('LR',out)}
@@ -137,13 +137,14 @@ const MODE={
  salute(t){MODE.idle(t);man.to.ALs=1.35;man.to.ALe=1.95},
  cheer(t){const s=Math.sin(t*8);man.pose({ALs:2.5+s*.15,ARs:-2.5+s*.15,ALe:.1,ARe:-.1,head:s*.06});man.lift=Math.abs(s)*26*S},
  jacks(t){const s=.5-.5*Math.cos(t*6.4);man.pose({ALs:.1+s*2.55,ARs:-.1-s*2.55,ALe:.12,ARe:-.12,LLs:s*.36,LRs:-s*.36});man.lift=Math.abs(Math.sin(t*6.4))*24*S},
+ look(t){MODE.idle(t);man.to.head=Math.sin(t*.7)*.12;reach('AL',man.x-37*S,man.y-12*S,1);reach('AR',man.x+37*S,man.y-12*S,-1)},
  free(){}
 };
 const SIDE=new Set(['walk','hose','lug','cat','push']);
-const set=(m,o)=>{man.mode=m;man.t=0;man.lift=0;if(SIDE.has(m))face('s',man.dir);else if(m!=='free')face('f');if(o)Object.assign(man,o)};
+const set=(m,o)=>{man.mode=m;man.t=0;man.lift=0;man.len.LL=man.len.LR=1;if(SIDE.has(m))face('s',man.dir);else if(m==='look')face('b');else if(m!=='free')face('f');if(o)Object.assign(man,o)};
 async function walk(x,v=1){const d=x-man.x;if(Math.abs(d)<4)return;man.dir=Math.sign(d);man.speed=v;const m=man.carry||'walk';if(man.mode!==m)set(m);const x0=man.x;await run(Math.abs(d)/(150*S*(.45+v*.75))*1000,k=>man.x=x0+d*k);set('idle')}
 async function talk(s,ms){man.say=s;man.sayT=0;await wait(ms||1500+s.length*70);man.say=''}
-const stand=x=>{man.view='f';man.flip=false;man.turn=1;man.x=x;man.show=true;man.k=1;man.rot=0;man.plant=true;man.z=5};
+const stand=x=>{man.view='f';man.flip=false;man.turn=1;man.len.LL=man.len.LR=1;man.x=x;man.show=true;man.k=1;man.rot=0;man.plant=true;man.z=5};
 
 /* ladders: from (x,y) running up at an angle; a point part way up; and one hand-and-foot climbing cycle */
 function ladder(x,y,ang,len,w,c1='#dfe5ea',c2='#79848d'){const u=[Math.cos(ang),Math.sin(ang)],n=[-u[1],u[0]];g.lineCap='round';
@@ -151,9 +152,9 @@ function ladder(x,y,ang,len,w,c1='#dfe5ea',c2='#79848d'){const u=[Math.cos(ang),
  const gap=26*S;for(let d=gap/2;d<len;d+=gap)for(const [lw,c] of[[7*S,c2],[4*S,c1]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(x+u[0]*d-n[0]*w,y+u[1]*d-n[1]*w);g.lineTo(x+u[0]*d+n[0]*w,y+u[1]*d+n[1]*w);g.stroke()}
  for(const s of[-w,w]){ln(0,len,s,11*S,c2);ln(0,len,s,7*S,c1)}}
 const grip=(v,r,ph)=>{const q=v/r+ph,i=Math.floor(q);return(i-ph+ease(clamp((q-i-.35)/.65,0,1)))*r};
-function onLadder(L,s,now){const u=[Math.cos(L.ang),Math.sin(L.ang)],n=[-u[1],u[0]],r=52*S;man.x=L.x+u[0]*s;man.y=L.y+u[1]*s;const lean=(L.ang+PI/2)*.8;man.to.lean=lean+Math.sin(s/r*PI)*.03;man.to.head=-lean*.6;man.p.lean+=(man.to.lean-man.p.lean)*.3;
+function onLadder(L,s,now){const u=[Math.cos(L.ang),Math.sin(L.ang)],n=[-u[1],u[0]],r=46*S;man.x=L.x+u[0]*s;man.y=L.y+u[1]*s;const lean=(L.ang+PI/2)*.8;man.to.lean=lean+Math.sin(s/r*PI)*.03;man.to.head=-lean*.6;man.p.lean+=(man.to.lean-man.p.lean)*.3;
  const at=(a,q)=>[L.x+u[0]*a+n[0]*q,L.y+u[1]*a+n[1]*q],w=L.w*.95;
- const pts={AL:[at(grip(s,r,0)+165*S,-w),1],AR:[at(grip(s,r,.5)+165*S,w),-1],LL:[at(grip(s,r,.5)-92*S,-w*.8),1],LR:[at(grip(s,r,0)-92*S,w*.8),-1]};
+ const pts={AL:[at(grip(s,r,0)+165*S,-w),1],AR:[at(grip(s,r,.5)+165*S,w),-1],LL:[at(grip(s,r,.5)-101*S,-w*.62),1],LR:[at(grip(s,r,0)-101*S,w*.62),-1]};
  for(const k in pts){if(L.free===k)continue;reach(k,pts[k][0][0],pts[k][0][1],pts[k][1],now)}}
 async function climb(L,a,b){set('free');face('b');man.plant=false;man.quick=22;await run(Math.abs(b-a)/(105*S)*1000,k=>onLadder(L,mix(a,b,k)));man.quick=12}
 
@@ -186,7 +187,7 @@ function flame(x,y,s){if(s<=.02)return;for(const [q,c] of[[1,'#e8431f'],[.7,'#f9
 const hose=(pts,w=9)=>{for(const [lw,c] of[[w+4,'#fffdf6'],[w,'#d9a521'],[w*.3,'#f7dc83']]){g.strokeStyle=c;g.lineWidth=lw*S;g.lineCap='round';g.beginPath();g.moveTo(pts[0],pts[1]);g.bezierCurveTo(...pts.slice(2));g.stroke()}};
 
 /* ---------- the jobs ---------- */
-const HI=['Tones dropped. Gotta go!','Who’s cooking at the station tonight?','Coffee first. Then heroics.','Smoke detectors: check those batteries!','Stay low and go!','Everybody goes home.','Stop, drop and roll!','Don’t mind me. Just checking hydrants.','Who parked in front of the hydrant?','See you all after shift!','Station’s clean. Is your room?','Has anyone fed the dogs?'];
+const HI=['Tones dropped. Gotta go!','Who’s cooking at the station tonight?','Hydrate! Then heroics.','Smoke detectors: check those batteries!','Stay low and go!','Everybody goes home.','Stop, drop and roll!','Don’t mind me. Just checking hydrants.','Who parked in front of the hydrant?','See you all after shift!','Station’s clean. Is your room?','Has anyone fed the dogs?'];
 let said=[];const line=()=>{if(!said.length)said=[...HI].sort(()=>Math.random()-.5);return said.pop()};
 const off=async()=>{if(man.show&&man.x>-90*S&&man.x<W+90*S)await walk(man.x<W/2?-110*S:W+110*S,1.7);man.show=false};
 
@@ -272,9 +273,11 @@ const JOB={
 
  jacks:{name:'💪 Work out',async go(){if(!man.show){stand(-110*S)}await walk(W*R(.25,.6),1);await talk('Station workout. Join me!',1500);set('jacks');let n=0;await run(10800,k=>{const c=Math.floor(k*10.8*6.4/(2*PI))+1;if(c!==n){n=c;man.say=String(n);man.sayT=1}});man.say='';set('idle');man.lift=0;await talk('Whew! Who wants pancakes?',2200)}},
 
- coffee:{name:'☕ Coffee break',async go(){if(!man.show)stand(W+110*S);await walk(W*R(.3,.75),.8);
-  const c=put(6,()=>{const [x,y]=tip('AR');g.save();g.translate(x-4*S,y-4*S);g.strokeStyle='#fffdf6';g.lineWidth=5*S;g.fillStyle='#b3201f';g.beginPath();g.roundRect(-14*S,-22*S,28*S,34*S,5*S);g.stroke();g.fill();g.strokeStyle='#b3201f';g.beginPath();g.arc(16*S,-5*S,8*S,-1.4,1.4);g.stroke();g.restore();if(Math.random()<.05)bit({x,y:y-26*S,vx:R(-5,5),vy:-26,r:5*S,grow:7*S,d:1.8,c:'rgba(255,255,255,.6)'})});
-  MODE.cup=t=>{MODE.idle(t);const s=ease(clamp(Math.sin(t*.9)*2.4-1,0,1));reach('AR',man.x+mix(66,30,s)*S,man.y-mix(72,118,s)*S,1);man.to.head=s*-.1};set('cup');await wait(3400);man.say=line();await wait(4200);man.say='';await wait(4500);drop(c);set('idle')}},
+ water:{name:'💧 Water break',async go(){if(!man.show)stand(W+110*S);await walk(W*R(.3,.75),.8);
+  let sip=0;const c=put(6,()=>{const [x,y]=tip('AR');g.save();g.translate(x-3*S,y-2*S);g.rotate(-sip*1.05);
+   const bottle=()=>{g.beginPath();g.roundRect(-12*S,-34*S,24*S,52*S,7*S);g.roundRect(-6*S,-45*S,12*S,14*S,3*S)};
+   g.strokeStyle='#fffdf6';g.lineWidth=6*S;bottle();g.stroke();g.fillStyle='#d9f1fb';bottle();g.fill();g.fillStyle='#5db7e4';g.beginPath();g.roundRect(-10*S,-20*S,20*S,36*S,5*S);g.fill();g.fillStyle='#2359a8';g.fillRect(-12*S,-12*S,24*S,14*S);g.fillStyle='#fff';g.fillRect(-12*S,-7*S,24*S,3*S);if(sip<.3){g.fillStyle='#d3202b';g.beginPath();g.roundRect(-7*S,-49*S,14*S,8*S,2*S);g.fill()}g.restore()});
+  MODE.cup=t=>{MODE.idle(t);const s=sip=ease(clamp(Math.sin(t*.9)*2.4-1,0,1));reach('AR',man.x+mix(66,47,s)*S,man.y-mix(72,93,s)*S,1);man.to.head=s*-.1};set('cup');await wait(3600);man.say=pick(['Hydrate!','Hydrate, people!','Water break! Hydrate!']);await wait(3400);man.say='';await wait(4600);drop(c);set('idle')}},
 
  nap:{name:'😴 Night shift nap',async go(ms=16000){await off();const cx=W*.5,y=FL-84*S;
   const cot=put(4,()=>{g.lineCap='round';for(const [w,c] of[[15,'#fffdf6'],[9,'#6b4a26']]){g.strokeStyle=c;g.lineWidth=w*S;g.beginPath();for(const q of[-1,1]){g.moveTo(cx+q*160*S-30*S,FL-4*S);g.lineTo(cx+q*160*S+30*S,y+18*S);g.moveTo(cx+q*160*S+30*S,FL-4*S);g.lineTo(cx+q*160*S-30*S,y+18*S)}g.stroke()}g.fillStyle='#fffdf6';g.beginPath();g.roundRect(cx-204*S,y+6*S,408*S,26*S,11*S);g.fill();g.fillStyle='#4c6b3f';g.beginPath();g.roundRect(cx-200*S,y+10*S,400*S,18*S,8*S);g.fill();g.fillStyle='#f6f8fb';g.beginPath();g.roundRect(cx-196*S,y-26*S,96*S,38*S,17*S);g.fill()});
@@ -311,7 +314,7 @@ async function shift(first){const q=gen;
   for(;;){
    if(asleep()&&!testing()){await JOB.nap.go(R(...TONES)*1000);await JOB[pick(['pole','fire','ambulance'])].go();continue}
    const end=clock+R(...EVERY());if(!man.show){const l=Math.random()<.5;stand(l?-110*S:W+110*S);await walk(W*(l?R(.1,.4):R(.6,.9)),1)}
-   while(clock<end){const k=Math.random();if(k<.35)await walk(clamp(W*R(.08,.92),90*S,W-90*S),R(.6,1.1));else if(k<.6){set('wave');await talk(line());set('idle')}else if(k<.7){set('salute');await wait(2200);set('idle')}await wait(R(4000,10000))}
+   while(clock<end){const k=Math.random();if(k<.35)await walk(clamp(W*R(.08,.92),90*S,W-90*S),R(.6,1.1));else if(k<.6){set('wave');await talk(line());set('idle')}else if(k<.7){set('salute');await wait(2200);set('idle')}await wait(R(1200,2600));set('look');await wait(R(4000,9000));set('idle')}
    if(!bag.length)bag=Object.keys(JOB).filter(j=>testing()||j!=='nap').sort(()=>Math.random()-.5);await JOB[bag.pop()].go()}
  }catch(e){if(e!==STOP){console.warn('dropped the hose',e);if(q===gen){reset();man.show=false;setTimeout(()=>q+1===gen&&shift(),20000)}}}}
 function sync(){const w=!!(want()&&sheet);if(w===!cv.hidden)return;
@@ -322,7 +325,7 @@ function sync(){const w=!!(want()&&sheet);if(w===!cv.hidden)return;
  B.render()}
 function start(j){if(cv.hidden||still)return;next=j;reset();man.show=false;shift()}
 window.shiftOn=()=>onShift()&&!dinerOn();
-window.ShiftDad={start,step,man,jobs:Object.keys(JOB)};
+window.ShiftDad={blink:()=>clock%4.3<.14||clock%11<.12,start,step,man,jobs:Object.keys(JOB)};
 document.addEventListener('click',e=>{if(!e.target.closest('#ffbtn'))return;const o=Date.now()>rest;
  B.open('<h2>On shift</h2><p style="color:var(--mute);margin-top:-6px">'+(o?'Pick a job, or let him find his own work.':'He’s on a break.')+'</p>'+(o?'<div class="e-menu">'+Object.entries(JOB).map(([k,j])=>'<button type="button" class="btn" data-ffjob="'+k+'">'+j.name+'</button>').join('')+'</div>':'')+'<div class="acts"><button type="button" class="btn" id="ffcl">Close</button><button type="button" class="btn pri" id="ffoff">'+(o?'Take an hour off':'Back to work')+'</button></div>');
  $('ffcl').onclick=B.close;$('ffoff').onclick=()=>{rest=o?Date.now()+3600e3:0;B.close();sync()};
