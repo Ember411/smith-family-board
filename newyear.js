@@ -21,8 +21,11 @@ const css=document.createElement('style');css.textContent=`
 .ny .top .date::after{background:rgba(217,171,63,.4)}
 .ny .ticker{background:linear-gradient(90deg,#171a45,#3b2a78,#171a45);border-color:#d9ab3f}.ny .ticker span{color:#ffe08a}
 .ny .bar{align-items:center}
-.ny .bar .btn.icon{order:-2}
-.ny .bar::before{content:var(--nycount);order:-1;flex:none;padding:0 18px;height:44px;line-height:44px;border-radius:99px;background:linear-gradient(100deg,#e0a92f,#ffeeb5 50%,#e0a92f);color:#2a1d5c;font:900 clamp(14px,1.05vw,20px)/44px Archivo,sans-serif;letter-spacing:.05em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ny-wx{display:flex;justify-content:flex-end;align-items:center;gap:clamp(12px,1.5vw,30px);min-width:0}
+.ny-cd{flex:none;padding:.5em .8em .45em;border-radius:16px;background:linear-gradient(100deg,#e0a92f,#ffeeb5 50%,#e0a92f);color:#2a1d5c;text-align:center;font:900 clamp(11px,.78vw,15px)/1 Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.ny-cd div{display:flex;justify-content:center;gap:.45em;margin-top:.3em}
+.ny-cd span{display:block;min-width:2.9em;font-size:.72em;letter-spacing:.06em}
+.ny-cd b{display:block;font-size:3em;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .ny .board,.ny .photo{border-color:#d9ab3f}
 .ny .cell[data-day="2026-12-31"],.ny .cell[data-day="2027-01-01"]{background:linear-gradient(135deg,#171a45,#44318a);border-color:#d9ab3f}
 .ny .cell[data-day="2027-01-01"]{background:linear-gradient(135deg,#e6b43e,#ffefb8 55%,#e6b43e)}
@@ -38,7 +41,8 @@ const css=document.createElement('style');css.textContent=`
 @keyframes ny-tw{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes ny-shine{from{background-position:125% 0}to{background-position:-125% 0}}
 @media (max-width:1300px){.ny .top .ny-ball{display:none}}
-@media (max-width:820px){.ny .cell .chd::after{display:none!important}}
+@media (min-width:821px) and (max-width:1400px){.ny-cd{font-size:9px;padding:.6em .7em .5em;margin-left:14px}.ny .top .wxsay{display:none}.ny-wx{gap:12px}}
+@media (max-width:820px){.ny-wx{grid-column:1/-1;flex-wrap:wrap;justify-content:center;margin-top:8px}.ny .cell .chd::after{display:none!important}}
 @media (prefers-reduced-motion:reduce){.ny .top .clock,.ny-ball,.ny-ball rect{animation:none!important}}`;
 
 /* fireworks on a canvas, held to about 30 frames a second so a TV browser can keep up */
@@ -64,6 +68,8 @@ const ball=document.createElement('div');ball.className='ny-ball';ball.setAttrib
  for(let r=0;r<8;r++)for(let c=0;c<8;c++)t+='<rect x="'+(c*10+.6)+'" y="'+(40+r*10+.6)+'" width="8.8" height="8.8" rx="1" fill="'+P[(r*5+c*3+(r*c)%4)%6]+'" style="animation-delay:-'+((r*7+c*5)%12)/5+'s"/>';
  ball.innerHTML='<svg viewBox="0 0 80 120"><defs><clipPath id="nyc"><circle cx="40" cy="80" r="39"/></clipPath><radialGradient id="nyg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0c0e2b" stop-opacity=".65"/></radialGradient></defs><path d="M40 0V40" stroke="#d9ab3f" stroke-width="2"/><circle cx="40" cy="80" r="39" fill="#565c8e"/><g clip-path="url(#nyc)">'+t+'</g><circle cx="40" cy="80" r="39" fill="url(#nyg)"/><rect x="33" y="35" width="14" height="8" rx="2" fill="#d9ab3f" style="animation:none"/></svg>'}
 document.head.appendChild(css);root.classList.add('ny');top.prepend(cv);document.getElementById('clock').parentElement.append(ball);
+const wx=document.getElementById('wx'),wrap=document.createElement('div'),cd=document.createElement('div');
+wrap.className='ny-wx';cd.className='ny-cd';wx.replaceWith(wrap);wrap.append(cd,wx);
 const stopSky=sky(cv,false);
 
 /* the midnight show: ten-second countdown, then fireworks. A tap or key press puts it away */
@@ -78,10 +84,10 @@ addEventListener('keydown',hide);
 const p2=n=>String(n).padStart(2,'0'),t0=Date.now();
 function tick(){
  const now=demo?NY-11000+(Date.now()-t0):Date.now(),left=NY-now;
- if(now>=END){clearInterval(iv);hide();stopSky();cv.remove();ball.remove();css.remove();root.classList.remove('ny');root.style.removeProperty('--nycount');return}
- const s=Math.ceil(left/1000),d=Math.round((NY-new Date(now).setHours(0,0,0,0))/864e5);
- const txt=left<=0?'✨ Hello 2027!':d<=1?'2027 in '+Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60):d+' days to 2027';
- root.style.setProperty('--nycount','"'+txt.toUpperCase()+'"');
+ if(now>=END){clearInterval(iv);hide();stopSky();cv.remove();ball.remove();wrap.replaceWith(wx);css.remove();root.classList.remove('ny');return}
+ const s=Math.max(0,Math.ceil(left/1000)),u=(n,l)=>'<span><b>'+n+'</b>'+l+'</span>',d=Math.floor(s/86400);
+ const h=left<=0?'Happy New Year!<div><b>2027</b></div>':'New Year’s countdown<div>'+u(d,d===1?'day':'days')+u(p2(Math.floor(s/3600)%24),'hrs')+u(p2(Math.floor(s/60)%60),'min')+u(p2(s%60),'sec')+'</div>';
+ if(cd.dataset.h!==h){cd.dataset.h=h;cd.innerHTML=h}
  if(!put&&left<=10000&&left>-SHOW)paint(left>0?String(s):'<small>Happy New Year!</small>2027');
  else if(show)hide();
 }
