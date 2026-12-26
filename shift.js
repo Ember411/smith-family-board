@@ -4,7 +4,9 @@
 (()=>{
 const B=window.Board;if(!B)return;
 const hash=(location.hash.match(/^#shift(?:=(\w+))?/)||0),demo=!!hash,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const EVERY=demo?[3,6]:[45,100];      /* seconds between jobs in the daytime */
+/* a test run: S.shiftTest holds the time it ends, so every screen shows him until then, whatever the calendar says */
+const testing=()=>demo||+(B.S.shiftTest||0)>Date.now();
+const EVERY=()=>testing()?[3,6]:[45,100]; /* seconds between jobs in the daytime */
 const NIGHT=[22,6],TONES=[1500,2700]; /* he sleeps between these hours; seconds between night calls */
 const V='1',$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const PI=Math.PI,D=PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
@@ -283,18 +285,18 @@ function step(dt){clock+=dt;man.t+=dt;size();MODE[man.mode]&&MODE[man.mode](man.
 /* ---------- on and off ---------- */
 const busy=()=>document.hidden||$('scrim').classList.contains('open')||!!document.querySelector('.pe')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
 let rest=0; /* "take a break" lasts until this time, on this screen only */
-const onShift=()=>demo||!!(B.onShift&&B.onShift()),dinerOn=()=>!!(window.Diner&&Diner.on()),want=()=>onShift()&&!dinerOn()&&Date.now()>rest;
+const onShift=()=>testing()||!!(B.onShift&&B.onShift()),dinerOn=()=>!!(window.Diner&&Diner.on()),want=()=>onShift()&&!dinerOn()&&Date.now()>rest;
 const asleep=()=>{const h=new Date().getHours();return h>=NIGHT[0]||h<NIGHT[1]};
 function reset(){gen++;steps.clear();props=[];bits=[];man.say='';man.carry='';man.mask=false;man.rot=0;man.plant=true;man.quick=12;man.lift=0;set('idle');man.z=5}
 let bag=[],next=null;
 async function shift(first){const q=gen;
  try{await wait(400);if(next){const j=next;next=null;await JOB[j].go()}
-  else if(first&&!demo){stand(-110*S);await walk(W*.2,1);set('wave');await talk('On shift. I’ve got the board!',2600);set('idle')}
+  else if(first&&!testing()){stand(-110*S);await walk(W*.2,1);set('wave');await talk('On shift. I’ve got the board!',2600);set('idle')}
   for(;;){
-   if(asleep()&&!demo){await JOB.nap.go(R(...TONES)*1000);await JOB[pick(['pole','fire','ambulance'])].go();continue}
-   const end=clock+R(...EVERY);if(!man.show){const l=Math.random()<.5;stand(l?-110*S:W+110*S);await walk(W*(l?R(.1,.4):R(.6,.9)),1)}
+   if(asleep()&&!testing()){await JOB.nap.go(R(...TONES)*1000);await JOB[pick(['pole','fire','ambulance'])].go();continue}
+   const end=clock+R(...EVERY());if(!man.show){const l=Math.random()<.5;stand(l?-110*S:W+110*S);await walk(W*(l?R(.1,.4):R(.6,.9)),1)}
    while(clock<end){const k=Math.random();if(k<.35)await walk(clamp(W*R(.08,.92),90*S,W-90*S),R(.6,1.1));else if(k<.6){set('wave');await talk(line());set('idle')}else if(k<.7){set('salute');await wait(2200);set('idle')}await wait(R(4000,10000))}
-   if(!bag.length)bag=Object.keys(JOB).filter(j=>j!=='nap').sort(()=>Math.random()-.5);await JOB[bag.pop()].go()}
+   if(!bag.length)bag=Object.keys(JOB).filter(j=>testing()||j!=='nap').sort(()=>Math.random()-.5);await JOB[bag.pop()].go()}
  }catch(e){if(e!==STOP){console.warn('dropped the hose',e);if(q===gen){reset();man.show=false;setTimeout(()=>q+1===gen&&shift(),20000)}}}}
 function sync(){const w=!!(want()&&sheet);if(w===!cv.hidden)return;
  if(w){cv.hidden=false;size();reset();man.show=false;last=performance.now();
