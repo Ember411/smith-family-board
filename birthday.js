@@ -1,5 +1,6 @@
 /* Landyn's (way late) 16th birthday: whole board in pink, white and yellow, with big 16s drifting around.
-   Painted on top only, saves nothing. Runs through December 30, 2026, then takes itself down so New Year's is back for the 31st. */
+   Painted on top only, saves nothing. Runs through December 30, 2026, then takes itself down so New Year's is back for the 31st.
+   Every 5 minutes one of Landyn's photos (kept on the birthday-photos branch) pops up somewhere for 1 minute; tap to close. Preview with #landyn */
 (()=>{
 const END=new Date(2026,11,31).getTime();
 if(Date.now()>=END)return;
@@ -49,6 +50,12 @@ ${H}.tab.on{background:#d81b75;border-color:#d81b75;color:#fff}
 @keyframes b16x{from{transform:translateX(-4vw)}to{transform:translateX(calc(104vw - var(--z)*1.15))}}
 @keyframes b16y{from{transform:translateY(-3vh)}to{transform:translateY(calc(102vh - var(--z)))}}
 @keyframes b16r{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+#bpop{position:fixed;z-index:12;box-sizing:border-box;padding:1.4vmin 1.4vmin 0;background:#fff;border:.7vmin solid #ff6fb1;outline:.6vmin solid #ffe14d;border-radius:1.4vmin;box-shadow:0 2vmin 6vmin rgba(140,15,76,.45);cursor:pointer;text-align:center;animation:bpop .7s cubic-bezier(.2,1.5,.4,1) both}
+#bpop img{display:block;border-radius:.6vmin}
+#bpop p{margin:0;font:700 5vmin/8vmin Caveat,cursive;color:#c2125f;white-space:nowrap}
+#bpop.bye{animation:bpopout .5s ease-in both}
+@keyframes bpop{from{transform:scale(0) rotate(-25deg)}to{transform:scale(1) rotate(var(--r))}}
+@keyframes bpopout{from{transform:scale(1) rotate(var(--r))}to{transform:scale(0) rotate(25deg)}}
 @media (max-width:820px){#b16 b{opacity:.55}}
 @media (prefers-reduced-motion:reduce){#b16 i,#b16 b,#b16 b span{animation-play-state:paused}}`;
 const box=document.createElement('div');box.id='b16';box.setAttribute('aria-hidden','true');
@@ -56,5 +63,24 @@ const box=document.createElement('div');box.id='b16';box.setAttribute('aria-hidd
 box.innerHTML=[[30,'#ff4fa0',47,31,5,20],[22,'#ffd21f',38,27,30,6],[26,'#ff8fc3',55,35,70,28],[18,'#ffd21f',33,23,50,40],[20,'#ff4fa0',42,29,74,3],[24,'#ffe14d',60,37,102,60]]
  .map(([z,c,x,y,a,b])=>'<i style="--z:'+z+'vmin;animation-duration:'+x+'s;animation-delay:-'+a+'s"><b style="color:'+c+';animation-duration:'+y+'s;animation-delay:-'+b+'s"><span>16</span></b></i>').join('');
 document.head.appendChild(css);root.classList.add('bday');document.body.appendChild(box);
-const iv=setInterval(()=>{if(Date.now()<END)return;clearInterval(iv);css.remove();box.remove();root.classList.remove('bday')},5000);
+
+/* photo pop-ups run off the clock (:00, :05, :10 …), so every screen shows the same photo at once and a reload doesn't lose the beat */
+const SRC='https://raw.githubusercontent.com/Ember411/smith-family-board/birthday-photos/',N=9,EVERY=300000,SHOWN=60000,demo=location.hash==='#landyn',t0=Date.now();
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+/* shuffled rounds: all nine are seen before any repeats */
+const pick=k=>{const r=Math.floor(k/N),a=[1,2,3,4,5,6,7,8,9];for(let i=N-1;i>0;i--){const j=Math.floor(rnd(r*31+i)*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a[k%N]};
+let pop=null,slot=-1,ready=null,rk=-1;
+const shut=()=>{if(!pop)return;const p=pop;pop=null;p.classList.add('bye');setTimeout(()=>p.remove(),500)};
+const load=k=>{if(rk===k)return;rk=k;const im=new Image();ready=null;im.onload=()=>{if(rk===k)ready=im};im.onerror=()=>{if(rk===k)setTimeout(()=>{if(rk===k)rk=-1},10000)};im.src=SRC+pick(k)+'.jpg'};
+function pops(){
+ const t=demo?Date.now()-t0+EVERY*7:Date.now(),k=Math.floor(t/EVERY),on=t%EVERY<SHOWN;
+ if(!on){shut();load(k+1);return}
+ if(slot===k)return;load(k);if(!ready)return;slot=k;
+ const W=innerWidth,H=innerHeight,m=Math.min(W,H)/100,f=Math.min(H*.62/ready.naturalHeight,W*(W>820?.5:.72)/ready.naturalWidth),w=ready.naturalWidth*f,h=ready.naturalHeight*f,bw=w+4.2*m,bh=h+10.8*m,pad=5*m;
+ const el=document.createElement('div');el.id='bpop';el.style.cssText='width:'+bw+'px;left:'+(pad+rnd(k+.3)*Math.max(0,W-bw-2*pad))+'px;top:'+(pad+rnd(k+.6)*Math.max(0,H-bh-2*pad))+'px;--r:'+(rnd(k+.9)*12-6)+'deg';
+ ready.alt='';ready.style.cssText='width:'+w+'px;height:'+h+'px';const c=document.createElement('p');c.textContent='Happy 16th, Landyn!';el.append(ready,c);
+ el.addEventListener('click',e=>{e.stopPropagation();shut()});if(pop)pop.remove();pop=el;document.body.appendChild(el);
+}
+const pv=setInterval(pops,1000);pops();
+const iv=setInterval(()=>{if(Date.now()<END)return;clearInterval(iv);clearInterval(pv);if(pop)pop.remove();css.remove();box.remove();root.classList.remove('bday')},5000);
 })();
