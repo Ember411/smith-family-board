@@ -6,7 +6,7 @@ const NY=new Date(2027,0,1).getTime(),END=new Date(2027,0,3).getTime(),SHOW=10*6
 if(Date.now()>=END)return;
 const demo=location.hash==='#midnight',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const root=document.documentElement,top=document.querySelector('.top');if(!top)return;
-const GOLD=['#ffe9a8','#f7c948','#fff6da','#f4a9c4','#9fe3ee','#d8b4ff'];
+const GOLD=['#ffffff','#ffc9d1','#e8eaed','#ff8c9e','#c9ccd1','#ffffff']; /* red, white and grey to match game day */
 const css=document.createElement('style');css.textContent=`
 .ny .top{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 130%,#3b2a78,#171a45 55%,#0c0e2b);border-color:#d9ab3f;box-shadow:0 0 0 1px #d9ab3f,0 14px 36px -18px rgba(217,171,63,.8)}
 .ny .top>div{position:relative;z-index:1}
