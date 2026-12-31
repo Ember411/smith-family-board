@@ -179,11 +179,11 @@ async function meet(n,x,top,name,ms){const im=IMG[n],h=Math.min(H*.7,W*.98),w=h*
  for(let i=1;i<=8;i++){v=i%4;await wait(i>6?330:240)}
  confetti(x-h*.3,H*.5,20);confetti(x+h*.3,H*.5,20);await run(300,e=>{q=e});await wait(ms);await run(420,e=>{k=1-e*e;q=1-e})}
 const PLAY={
- async lineup(){const L=[['martinp','RUNNING BACK  #4','LJ MARTIN'],['glaskerp','LINEBACKER  #1','ISAIAH GLASKER'],['bearp','QUARTERBACK  #47','BEAR BACHMEIER'],['coachp','HEAD COACH','KALANI SITAKE']];
+ async lineup(){const L=[['martinp','RUNNING BACK  #4','LJ MARTIN'],['glaskerp','WIDE RECEIVER  #1','LEGEND GLASKER'],['bearp','QUARTERBACK  #47','BEAR BACHMEIER'],['coachp','HEAD COACH','KALANI SITAKE']];
   if(W<H){for(const p of L)await meet(p[0],W*.5,p[1],p[2],1900);return}
   for(let i=0;i<4;i+=2){const a=meet(L[i][0],W*.27,L[i][1],L[i][2],3900);await wait(900);await Promise.all([a,meet(L[i+1][0],W*.73,L[i+1][1],L[i+1][2],3000)])}},
  async martin(){await meet('martinp',W*.5,'RUNNING BACK  #4','LJ MARTIN',3800)},
- async glasker(){await meet('glaskerp',W*.5,'LINEBACKER  #1','ISAIAH GLASKER',3800)},
+ async glasker(){await meet('glaskerp',W*.5,'WIDE RECEIVER  #1','LEGEND GLASKER',3800)},
  async bear(){await meet('bearp',W*.5,'QUARTERBACK  #47','BEAR BACHMEIER',3800)},
  async coach(){await meet('coachp',W*.5,'HEAD COACH','KALANI SITAKE',3800)},
  async run(){const d=pick([1,-1]),m=man(BEAR,{x:d>0?-out():W+out(),z:2}),e=man(AWAY,{z:1});e.x=m.x-d*170*S;
@@ -232,7 +232,7 @@ const PLAY={
   await Promise.all(l.map(m=>go(m,W*2+out(),500)))},
  async solo(){const d=pick([1,-1]),m=man(BEAR,{x:d>0?-out():W+out()});await go(m,W*R(.3,.7),460,1);await boogie([m],4);confetti(m.x,m.base-180*S,24);await go(m,d>0?W+out():-out(),500)}
 };
-const NAMES={lineup:'Starting lineup',bear:'Bear Bachmeier',martin:'LJ Martin',glasker:'Isaiah Glasker',coach:'Coach Sitake',run:'Bear runs it',pass:'Bear throws',kick:'Field goal',hurdle:'Hurdle a tackler',touchdown:'Touchdown and spike',dance:'Team dance',solo:'Bear dances',shaka:'Shaka',cougar:'Cougar',win:'We won!'};
+const NAMES={lineup:'Starting lineup',bear:'Bear Bachmeier',martin:'LJ Martin',glasker:'Legend Glasker',coach:'Coach Sitake',run:'Bear runs it',pass:'Bear throws',kick:'Field goal',hurdle:'Hurdle a tackler',touchdown:'Touchdown and spike',dance:'Team dance',solo:'Bear dances',shaka:'Shaka',cougar:'Cougar',win:'We won!'};
 
 /* ---------- when they come out ---------- */
 const off=()=>!!(B.S.byu&&B.S.byu.off)&&!hash,busy=()=>!!(window.Diner&&Diner.on())||(B.S.ranchTest||0)>Date.now()||!!$('nyshow'),typing=()=>{const q=$('scrim');return !!(q&&q.classList.contains('open'))};
