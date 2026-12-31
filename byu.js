@@ -55,7 +55,8 @@ html.gd.ny .cell[data-day="2027-01-01"]{background:#0050b5 ${FULL} center 88%/mi
 html.gd.ny .cell[data-day="2027-01-01"] .chd::after{content:"🏈 2PM";color:#fff!important;font:800 12px/1 Archivo,sans-serif;white-space:nowrap}
 @media (min-width:821px){html.gd.ny .cell[data-day="2027-01-01"] .dn{white-space:nowrap}}
 html.gd.ny .wk.cur .cell.today[data-day="2027-01-01"]{background:#0050b5 ${FULL} center 88%/min(62%,130px) auto no-repeat;border-color:#fff}
-html.gd.ny .wk.cur .cell.today[data-day="2027-01-01"] .dn{background:#fff;color:#0050b5}
+html.gd.ny .wk.cur .cell.today[data-day="2027-01-01"] .dn,html.gd.ny .wk.cur .cell.today[data-day="2027-01-01"] .dn .mtag{background:#fff;color:#0050b5}
+html.gd.ny .wk.cur .cell.today[data-day="2027-01-01"] .add{color:#fff;border-color:#fff}
 html.gd .btn.pri{background:#0050b5;border-color:#0050b5;color:#fff}
 .gd-cd{flex:none;padding:.5em .9em .45em;border-radius:16px;background:#fff;color:#0050b5;border:2px solid #0b1f3f;text-align:center;font:900 clamp(11px,.78vw,15px)/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .gd-cd div{display:flex;justify-content:center;gap:.45em;margin-top:.3em}.gd-cd span{display:block;min-width:2.9em;font-size:.72em}.gd-cd b{display:block;font-size:3em;line-height:1;font-variant-numeric:tabular-nums}
