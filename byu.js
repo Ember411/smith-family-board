@@ -1,7 +1,7 @@
 /* BYU game day: Peach Bowl, BYU vs Georgia, Friday Jan 1 2027, 2 PM Mountain. Blue and white look, a kickoff countdown,
    and Bear #47 with his team running plays every few minutes. Painted on top only, and takes itself down at midnight Jan 1.
    Cougar button menu: call a play, or switch the look off (S.byu = {off}). S.byuPlay = {j,t} calls one play.
-   Preview: #byu, or #byu=run, pass, kick, hurdle, touchdown, dance, solo, shaka, cougar, lineup, coach */
+   Preview: #byu, or #byu=run, pass, kick, hurdle, touchdown, dance, solo, shaka, cougar, lineup, bear, martin, glasker, coach */
 (()=>{
 const B=window.Board,KICK=Date.UTC(2027,0,1,21),END=new Date(2027,0,2).getTime();if(!B||Date.now()>=END)return;
 const hash=location.hash.match(/^#byu(?:=(\w+))?/),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -117,7 +117,7 @@ function figure(m){if(m.kit.bear)return bear(m);const K=m.kit,b=bones(m),f=m.fro
  for(const r of[1,0]){leg(1,r);if(!f||r)arm(1,r);leg(0,r);trunk(r);head(r);if(f&&!r)arm(1,r);if(!r&&m.ball){const h=b.arms[0][2];pigskin(h[0]+(m.high?0:3),h[1]-3,m.high?-.5:.35,1)}arm(0,r)}
  g.restore()}
 /* ---------- Bear #47, from the family's own drawing: cut into parts and hung on the same skeleton ---------- */
-const load=u=>{const i=new Image();i.src=u;return i},IMG={bear:load('byu/bear.webp'),cougar:load('byu/cougar.webp'),shaka:load('byu/shaka.webp'),byu:load('byu/byu.webp'),bearp:load('byu/bear-photo.webp'),coachp:load('byu/coach-photo.webp')};
+const load=u=>{const i=new Image();i.src=u;return i},IMG={bear:load('byu/bear.webp'),cougar:load('byu/cougar.webp'),shaka:load('byu/shaka.webp'),byu:load('byu/byu.webp'),bearp:load('byu/bear-photo.webp'),coachp:load('byu/coach-photo.webp'),martinp:load('byu/martin-photo.webp'),glaskerp:load('byu/glasker-photo.webp')};
 const AT={"e":1.4,"p":{"Fbody":[0,0,234,344,96.5,131.5],"body":[238,0,158,314,124.5,126.5],"FrS":[400,0,109,222,82.5,436.5],"FlS":[513,0,109,222,199.5,436.5],"nlS":[626,0,124,216,126.5,441.5],"nlT":[754,0,114,213,125.5,305.5],"flT":[872,0,88,207,166.5,310.5],"flS":[0,348,99,206,162.5,446.5],"FrT":[103,348,115,201,95.5,306.0],"FlT":[222,348,115,201,182.5,306.0],"Fhead":[341,348,155,188,125.0,12.5],"head":[500,348,168,182,128.0,12.5],"naF":[672,348,69,175,144.5,243.0],"naFL":[745,348,69,175,144.5,243.0],"FrF":[818,348,81,169,41.5,249.0],"FlF":[903,348,81,169,260.5,249.0],"faF":[0,558,54,149,204.0,254.0],"naU":[58,558,69,143,146.5,179.5],"faU":[131,558,46,143,200.5,180.5],"FrU":[181,558,71,140,57.5,187.5],"FlU":[256,558,71,140,251.5,187.5],"pad":[331,558,99,111,136.5,135.5],"Frp":[434,558,97,108,66.5,136.5],"Flp":[535,558,97,108,224.5,136.5]}},K_=.41,rot=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 /* one part: its joint (in drawing units) lands at p, turned by a */
 const part=(n,jx,jy,p,a)=>{const q=AT.p[n];g.save();g.translate(p[0],p[1]);g.rotate(a);g.drawImage(IMG.bear,q[0],q[1],q[2],q[3],q[4]-jx,q[5]-jy,q[2]/AT.e,q[3]/AT.e);g.restore()};
@@ -179,8 +179,12 @@ async function meet(n,x,top,name,ms){const im=IMG[n],h=Math.min(H*.7,W*.98),w=h*
  for(let i=1;i<=8;i++){v=i%4;await wait(i>6?330:240)}
  confetti(x-h*.3,H*.5,20);confetti(x+h*.3,H*.5,20);await run(300,e=>{q=e});await wait(ms);await run(420,e=>{k=1-e*e;q=1-e})}
 const PLAY={
- async lineup(){if(W<H){await meet('bearp',W*.5,'QUARTERBACK  #47','BEAR BACHMEIER',2400);return meet('coachp',W*.5,'HEAD COACH','KALANI SITAKE',2400)}
-  const a=meet('bearp',W*.27,'QUARTERBACK  #47','BEAR BACHMEIER',4600);await wait(900);await Promise.all([a,meet('coachp',W*.73,'HEAD COACH','KALANI SITAKE',3700)])},
+ async lineup(){const L=[['martinp','RUNNING BACK  #4','LJ MARTIN'],['glaskerp','LINEBACKER  #1','ISAIAH GLASKER'],['bearp','QUARTERBACK  #47','BEAR BACHMEIER'],['coachp','HEAD COACH','KALANI SITAKE']];
+  if(W<H){for(const p of L)await meet(p[0],W*.5,p[1],p[2],1900);return}
+  for(let i=0;i<4;i+=2){const a=meet(L[i][0],W*.27,L[i][1],L[i][2],3900);await wait(900);await Promise.all([a,meet(L[i+1][0],W*.73,L[i+1][1],L[i+1][2],3000)])}},
+ async martin(){await meet('martinp',W*.5,'RUNNING BACK  #4','LJ MARTIN',3800)},
+ async glasker(){await meet('glaskerp',W*.5,'LINEBACKER  #1','ISAIAH GLASKER',3800)},
+ async bear(){await meet('bearp',W*.5,'QUARTERBACK  #47','BEAR BACHMEIER',3800)},
  async coach(){await meet('coachp',W*.5,'HEAD COACH','KALANI SITAKE',3800)},
  async run(){const d=pick([1,-1]),m=man(BEAR,{x:d>0?-out():W+out(),z:2}),e=man(AWAY,{z:1});e.x=m.x-d*170*S;
   await Promise.all([go(m,d>0?W+out()*2:-out()*2,520,1),go(e,d>0?W+out()*.5:-out()*.5,470,0)])},
@@ -228,7 +232,7 @@ const PLAY={
   await Promise.all(l.map(m=>go(m,W*2+out(),500)))},
  async solo(){const d=pick([1,-1]),m=man(BEAR,{x:d>0?-out():W+out()});await go(m,W*R(.3,.7),460,1);await boogie([m],4);confetti(m.x,m.base-180*S,24);await go(m,d>0?W+out():-out(),500)}
 };
-const NAMES={lineup:'Starting lineup',coach:'Coach Sitake',run:'Bear runs it',pass:'Bear throws',kick:'Field goal',hurdle:'Hurdle a tackler',touchdown:'Touchdown and spike',dance:'Team dance',solo:'Bear dances',shaka:'Shaka',cougar:'Cougar',win:'We won!'};
+const NAMES={lineup:'Starting lineup',bear:'Bear Bachmeier',martin:'LJ Martin',glasker:'Isaiah Glasker',coach:'Coach Sitake',run:'Bear runs it',pass:'Bear throws',kick:'Field goal',hurdle:'Hurdle a tackler',touchdown:'Touchdown and spike',dance:'Team dance',solo:'Bear dances',shaka:'Shaka',cougar:'Cougar',win:'We won!'};
 
 /* ---------- when they come out ---------- */
 const off=()=>!!(B.S.byu&&B.S.byu.off)&&!hash,busy=()=>!!(window.Diner&&Diner.on())||(B.S.ranchTest||0)>Date.now()||!!$('nyshow'),typing=()=>{const q=$('scrim');return !!(q&&q.classList.contains('open'))};
@@ -255,7 +259,7 @@ function sync(){if(Date.now()>=END)return down();root.classList.toggle('gd',!off
  if(!ready()||document.hidden||typing()||(window.Diner&&Diner.on()))return;
  if(want){const j=want;want=null;return void perform(j)}
  if(off()||busy()||Date.now()<next)return;
- if(!bag.length)bag=Object.keys(PLAY).filter(j=>j!=='win').sort(()=>Math.random()-.5);perform(bag.pop())}
+ if(!bag.length)bag=Object.keys(PLAY).filter(j=>!['win','bear','martin','glasker','coach'].includes(j)).sort(()=>Math.random()-.5);perform(bag.pop())}
 window.Byu={plays:Object.keys(PLAY),play:j=>{want=j},get on(){return on}};
 window.gameBtn=()=>'<button class="pill gear" id="gdbtn" aria-label="BYU game day"></button>';
 function menu(){const o=off();B.open('<h2>BYU game day</h2><p style="color:var(--mute);margin-top:-6px">They come out by themselves every few minutes. Pick a play to see one now. The TV follows in about half a minute.</p><div class="e-menu" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+Object.entries(NAMES).map(([k,n])=>'<button type="button" class="btn" data-gp="'+k+'" style="white-space:normal">'+n+'</button>').join('')+'</div><div class="acts"><button type="button" class="btn" id="gdoff">'+(o?'Turn BYU theme on':'Turn BYU theme off')+'</button><button type="button" class="btn pri" id="gdcl">Close</button></div>');
